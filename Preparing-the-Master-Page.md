@@ -120,31 +120,48 @@ Now you can use `siteSettings` anywhere in your layout, e.g.
 
 ### Step 1: Create a Partial View for Navigation
 
-* In **Settings > Partial Views**, create a new partial view called `_Navigation.cshtml`.
+* In **Settings > Partial Views**, create a new partial view called `NavBar.cshtml`.
 
 Example for a top-level navigation:
+
+
+    Renders a responsive navigation bar using Bootstrap classes.
+    - Inherits from UmbracoViewPage to access Umbraco content features.
+    - Retrieves the home page node using Model.AncestorOrSelf<Home>().
+    - Iterates through the direct children of the home page to generate navigation links.
+    - Each child page is rendered as a navigation item with its name and URL.
+    - The navigation bar is styled with Bootstrap's dark theme and is mobile-friendly with a collapsible menu.
 
 ```csharp
 @inherits Umbraco.Web.Mvc.UmbracoViewPage
 @{
-    var home = Umbraco.ContentAtRoot().FirstOrDefault();
-    var menuItems = home?.Children.Where(x => x.IsVisible()).ToList();
+    var homePage = Model.AncestorOrSelf<Home>();
 }
-<nav>
-    <ul>
-        @foreach(var item in menuItems)
-        {
-            <li>
-                <a href="@item.Url">@item.Name</a>
-            </li>
-        }
-    </ul>
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+        <a class="navbar-brand" href="#">Navbar</a>
+        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ml-auto">
+
+                @foreach (var page in homePage.Children)
+                {
+                    <li class="nav-item">
+                        <a class="nav-link" href="@page.Url">@page.Name</a>
+                    </li>
+                }
+                
+            </ul>
+        </div>
+    </div>
 </nav>
 ```
 
 ### Step 2: Render Navigation Partial in Layout
 
-* In `_Layout.cshtml`, place:
+* In `main.cshtml`, place:
 
 ```csharp
 @Html.Partial("_Navigation")
