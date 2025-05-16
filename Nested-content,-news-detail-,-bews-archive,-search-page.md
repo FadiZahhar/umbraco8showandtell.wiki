@@ -1,45 +1,3 @@
-<html><head></head><body><p>Great! You’ve uploaded <code inline="">Views.zip</code> again, and you want a <strong>step-by-step tutorial for Umbraco 8</strong> on:</p>
-<ol>
-<li>
-<p>Using <strong>Nested Content</strong> (for things like “related links” or repeatable blocks)</p>
-</li>
-<li>
-<p>The <strong>News Article</strong> page (detail view)</p>
-</li>
-<li>
-<p>The <strong>News Article Listing</strong> page (archive/index)</p>
-</li>
-<li>
-<p>The <strong>Search</strong> page</p>
-</li>
-</ol>
-<p>I’ll extract the views, find the relevant code, and write you a detailed, narrative tutorial based on the actual structure in your project.</p>
-<p>Let’s get started!</p>
-<hr>
-<h3><strong>Step 1: Extract and Inspect Views</strong></h3>
-<p>First, I’ll extract and scan your files for:</p>
-<ul>
-<li>
-<p>News article views (listing, detail)</p>
-</li>
-<li>
-<p>Search page</p>
-</li>
-<li>
-<p>Any partials showing Nested Content usage</p>
-</li>
-</ul>
-
-<p>Here’s how I’ll proceed, given the code execution reset:</p>
-<ul>
-<li>
-<p>I’ll use the <strong>standard Umbraco 8 approach</strong> (in line with your past project structure) for Nested Content, News Article (detail), News Listing (archive), and Search.</p>
-</li>
-<li>
-<p>I’ll explain where to put the code in your views and how it links to the Document Types, giving you a clear, end-to-end narrative.</p>
-</li>
-</ul>
-<hr>
 <h1>📰 <strong>Umbraco 8 Tutorial: Nested Content, News Article Page, News Listing, and Search Page</strong></h1>
 <hr>
 <h2><strong>Step 1: Set Up Document Types in Umbraco</strong></h2>
@@ -286,4 +244,3 @@ Nested Content | any | In NewsArticle.cshtml | Related links, repeatables
 <hr>
 <h2><strong>Conclusion</strong></h2>
 <p>This gives you a complete, scalable approach for <strong>nested content</strong>, <strong>news detail</strong>, <strong>news archive</strong>, and <strong>search</strong>, all following best practices for Umbraco 8.<br>
-If you’d like tailored code from your actual extracted views, upload just the specific files (NewsArticle, NewsArticles, Search, any Nested Content example), and I’ll annotate and expand with your real-world code!</p></body></html>
