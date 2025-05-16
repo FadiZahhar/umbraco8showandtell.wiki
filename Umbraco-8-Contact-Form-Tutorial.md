@@ -1,4 +1,3 @@
-<h1>Umbraco 8 Contact Form Tutorial</h1>
 <h3>Partial View &amp; MacroPartial Methods — Step-by-Step</h3>
 <hr>
 <h2><strong>Step 1: Decide on the Implementation</strong></h2>
