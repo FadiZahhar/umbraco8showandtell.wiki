@@ -35,9 +35,9 @@ Or, for a small site, you can store the node’s ID in web.config or as a consta
 
 ## 2. Adding References to the Master Page
 
-### Step 1: Update the Master Layout (`_Layout.cshtml`)
+### Step 1: Update the Master Layout (`main.cshtml`)
 
-* Find your `~/Views/Shared/_Layout.cshtml` file (or create it).
+* Find your `~/Views/main.cshtml` file (or create it).
 * Add references to your CSS and JS here:
 
 ```html
@@ -228,7 +228,7 @@ For dropdowns or submenus, extend the logic:
 
 ### Step 2: Render the Footer
 
-* In `_Layout.cshtml`:
+* In `main.cshtml`:
 
 ```csharp
 @Html.Partial("Footer")
@@ -282,7 +282,7 @@ You can move the script to your `main.min.js` for better bundling.
 | Feature               | File/Location                   | Description                   |
 | --------------------- | ------------------------------- | ----------------------------- |
 | Site Settings         | Document Type + Node            | Global values for the site    |
-| Master Page           | `/Views/Shared/_Layout.cshtml`  | CSS/JS references, nav/footer |
+| Master Page           | `/Views/Shared/main.cshtml`  | CSS/JS references, nav/footer |
 | Bundling/Minification | Bundling tool or minified files | Performance optimization      |
 | Dynamic Navigation    | Partial View `navBar`      | Dynamic, multi-level nav menu |
 | Footer                | Partial View `Footer`          | Shared site footer            |
