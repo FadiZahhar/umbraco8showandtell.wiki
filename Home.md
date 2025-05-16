@@ -40,4 +40,6 @@ This tutorial is designed for developers and content managers who want to learn 
 
 ---
 
-**Let’s get started on building "Highly Developed" from wireframe to a live, dynamic Umbraco website!**
+**Let’s get started on buildin
+[HD+Site+Wireframes.pdf](https://github.com/user-attachments/files/20259123/HD%2BSite%2BWireframes.pdf)
+g "Highly Developed" from wireframe to a live, dynamic Umbraco website!**
