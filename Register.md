@@ -1,6 +1,3 @@
-<html><head></head><body><p>Great! You want a <strong>narrative, step-by-step tutorial</strong> focused on how user registration is implemented in Umbraco 8, based on the code in your latest <code inline="">HighlyDeveloped.Core.zip</code>.<br>
-Let’s extract and analyze the code, focusing on registration logic, then I’ll explain each step as a best-practice guide for Umbraco 8 member registration.</p>
-<hr>
 <p><strong>Let’s begin by extracting and searching for registration logic (e.g., controllers, view models, or services with "register", "member", or "account").</strong></p>
 
 <p>Your core registration logic is in these files:</p>
@@ -253,4 +250,3 @@ Verification | Link in email, handled by controller | Confirm identity before ac
 </ol>
 <hr>
 <p><strong>This pattern gives you a secure, scalable, and user-friendly registration workflow in Umbraco 8.</strong><br>
-If you want to see the code for the email verification email, login, or member profile management, just ask!</p></body></html>
