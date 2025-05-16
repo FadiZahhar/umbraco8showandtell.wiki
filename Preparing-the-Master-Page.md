@@ -164,7 +164,7 @@ Example for a top-level navigation:
 * In `main.cshtml`, place:
 
 ```csharp
-@Html.Partial("_Navigation")
+@Html.Partial("navBar")
 ```
 
 where you want the navigation menu to appear.
@@ -202,16 +202,16 @@ For dropdowns or submenus, extend the logic:
 
 ## 6. Refactor Navigation as a Partial View
 
-* Keep all navigation logic in `_Navigation.cshtml`.
+* Keep all navigation logic in `navBar.cshtml`.
 * Optionally, add parameters (with `@model`) to control how deep the nav goes, styling, etc.
 
 ---
 
 ## 7. Add the Footer as a Partial View
 
-### Step 1: Create `_Footer.cshtml`
+### Step 1: Create `Footer.cshtml`
 
-* In Partial Views, create `_Footer.cshtml`.
+* In Partial Views, create `Footer.cshtml`.
 * Use site settings, e.g.:
 
 ```csharp
@@ -231,7 +231,7 @@ For dropdowns or submenus, extend the logic:
 * In `_Layout.cshtml`:
 
 ```csharp
-@Html.Partial("_Footer")
+@Html.Partial("Footer")
 ```
 
 ---
@@ -284,8 +284,8 @@ You can move the script to your `main.min.js` for better bundling.
 | Site Settings         | Document Type + Node            | Global values for the site    |
 | Master Page           | `/Views/Shared/_Layout.cshtml`  | CSS/JS references, nav/footer |
 | Bundling/Minification | Bundling tool or minified files | Performance optimization      |
-| Dynamic Navigation    | Partial View `_Navigation`      | Dynamic, multi-level nav menu |
-| Footer                | Partial View `_Footer`          | Shared site footer            |
+| Dynamic Navigation    | Partial View `navBar`      | Dynamic, multi-level nav menu |
+| Footer                | Partial View `Footer`          | Shared site footer            |
 | Cookie Consent        | Layout + JS                     | Cookie message with "Accept"  |
 
 ---
