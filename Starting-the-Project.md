@@ -777,4 +777,135 @@ Update the footer to pull from your Site Settings node, like this (if you set th
 
 ---
 
+<h2><strong>1. The Basics: How Razor Views Access Content in Umbraco 8</strong></h2>
+<h3><strong>A. The Default Model: <code inline="">@Model</code></strong></h3>
+<ul>
+<li>
+<p>In a standard Umbraco Razor view, the <code inline="">@Model</code> variable represents the <strong>current content node</strong> being rendered.</p>
+</li>
+<li>
+<p>By default, <code inline="">@Model</code> is of type <code inline="">Umbraco.Web.Models.RenderModel</code>.</p>
+</li>
+<li>
+<p>The actual content data is stored in <code inline="">@Model.Content</code>, which is of type <code inline="">IPublishedContent</code>.</p>
+</li>
+</ul>
+<h4><strong>Typical access pattern (without Models Builder):</strong></h4>
+<pre><code class="language-cshtml">@inherits Umbraco.Web.Mvc.UmbracoViewPage
 
+@{
+    var pageTitle = Model.Content.GetPropertyValue("title");
+}
+&lt;h1&gt;@pageTitle&lt;/h1&gt;
+</code></pre>
+<p>or using the shortcut:</p>
+<pre><code class="language-cshtml">@Umbraco.Field("title")
+</code></pre>
+<p>Or:</p>
+<pre><code class="language-cshtml">@Model.Content.GetValue&lt;string&gt;("title")
+</code></pre>
+<hr>
+<h2><strong>2. The Problem with Dynamic Access</strong></h2>
+<ul>
+<li>
+<p><strong>Dynamic API</strong> (<code inline="">GetPropertyValue</code>, <code inline="">GetValue</code>, <code inline="">Umbraco.Field</code>) is flexible, but:</p>
+<ul>
+<li>
+<p><strong>Error-prone:</strong> Property names are strings (easy to mistype).</p>
+</li>
+<li>
+<p><strong>No compile-time checking or IntelliSense.</strong></p>
+</li>
+<li>
+<p><strong>Refactoring</strong> is harder (renaming fields won’t break code until runtime).</p>
+</li>
+</ul>
+</li>
+</ul>
+<hr>
+<h2><strong>3. The Solution: Models Builder (Strongly-Typed Models)</strong></h2>
+<p><strong>Umbraco Models Builder</strong> is a code generation tool that turns your document types into C# classes.<br>
+With it enabled, you get <strong>strongly-typed models</strong> for your content nodes!</p>
+<h3><strong>How it works:</strong></h3>
+<ul>
+<li>
+<p>For every Document Type you define in Umbraco, Models Builder generates a class (e.g., if you have a document type called "HomePage", you get a <code inline="">HomePage</code> class).</p>
+</li>
+<li>
+<p>Each property on your Document Type becomes a property in the class (e.g., <code inline="">public string Title { get; }</code>).</p>
+</li>
+</ul>
+<h3><strong>Benefits:</strong></h3>
+<ul>
+<li>
+<p><strong>IntelliSense</strong> and compile-time checking in Razor views.</p>
+</li>
+<li>
+<p>Easy refactoring.</p>
+</li>
+<li>
+<p>Clearer, cleaner code: <code inline="">@Model.Title</code> vs. <code inline="">@Model.GetValue&lt;string&gt;("title")</code></p>
+</li>
+</ul>
+<hr>
+<h2><strong>4. Strongly-Typed Views with Models Builder</strong></h2>
+<h3><strong>A. How Do You Use It?</strong></h3>
+<ol>
+<li>
+<p><strong>Enable Models Builder (default in Umbraco 8):</strong></p>
+<ul>
+<li>
+<p>It will generate models in <code inline="">/App_Data/Models/</code> by default.</p>
+</li>
+<li>
+<p>You can also configure it to generate models in a different folder, or use API-only mode.</p>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>Change Your View to Use the Model:</strong></p>
+<ul>
+<li>
+<p>Instead of inheriting from the generic <code inline="">UmbracoViewPage</code>, inherit from <code inline="">UmbracoViewPage&lt;HomePage&gt;</code> (if your document type is <code inline="">HomePage</code>).</p>
+</li>
+</ul>
+<pre><code class="language-cshtml">@inherits Umbraco.Web.Mvc.UmbracoViewPage&lt;YourNamespace.Models.HomePage&gt;
+
+&lt;h1&gt;@Model.Title&lt;/h1&gt;
+&lt;p&gt;@Model.ContentText&lt;/p&gt;
+</code></pre>
+<ul>
+<li>
+<p>Here, <code inline="">@Model.ContentText</code> is a <strong>strongly-typed property</strong>, representing the "contentText" property on your "HomePage" document type.</p>
+</li>
+<li>
+<p>If you have a property named "contentText" in the backoffice, Models Builder creates:</p>
+<pre><code class="language-csharp">public string ContentText { get; }
+</code></pre>
+</li>
+</ul>
+</li>
+</ol>
+<h3><strong>B. Property Access Comparison Table</strong></h3>
+
+Access Pattern | Example | Compile-Time Safety? | IntelliSense? | Recommended?
+-- | -- | -- | -- | --
+Dynamic (string key) | @Model.Content.GetValue<string>("foo") | ❌ | ❌ | For quick tests
+Umbraco.Field shortcut | @Umbraco.Field("foo") | ❌ | ❌ | For simple cases
+Strongly Typed (Models Builder) | @Model.Foo | ✅ | ✅ | ✅
+
+
+<hr>
+<h2><strong>TL;DR</strong></h2>
+<ul>
+<li>
+<p><strong>Models Builder</strong> generates C# classes for your content types for strongly-typed, safer, and easier-to-maintain code.</p>
+</li>
+<li>
+<p>Use <strong><code inline="">@Model.PropertyName</code></strong> instead of <strong><code inline="">@Model.GetValue&lt;string&gt;("propertyName")</code></strong> whenever possible.</p>
+</li>
+<li>
+<p><strong><code inline="">@Model.ContentText</code></strong> is available if your Document Type has a property called <code inline="">contentText</code> and you use the strongly-typed model in your view.</p>
+</li>
+</ul>
+<hr>
