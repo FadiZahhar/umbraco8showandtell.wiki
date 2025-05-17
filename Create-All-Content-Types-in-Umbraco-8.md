@@ -183,3 +183,259 @@ Assuming you only have one “Settings” node (and you know its location), you 
 ---
 
 
+# Step-by-Step Tutorial: Create the "Content Page" Document Type
+
+## Step 1: **The Scenario**
+
+Your website needs flexible, beautiful content pages—each with a customizable hero banner, rich content, page-specific navigation, and a set of related links. You want editors to easily add, rearrange, and manage these elements.
+
+**Solution:**
+Build a **Content Page Document Type** with the following groups:
+
+* Content
+* Hero Section
+* Navigation Section
+* Links
+
+---
+
+## Step 2: **Planning the Fields**
+
+### **Content Section**
+
+* **Page Content**: Rich Text Editor (for formatted text, images, embeds)
+* **Content Grid**: Grid layout editor (for building modular layouts with rows/columns)
+
+### **Hero Section**
+
+* **Hero Title**: Textbox (main heading for the banner)
+* **Hero Subtitle**: Textbox (secondary line for the banner)
+* **Hero Image**: Media Picker (select/upload hero/banner image)
+* **Hero Overlay Color**: Color Picker (optional overlay color for the hero image)
+
+### **Navigation Section**
+
+* **Umbraco Navi Hide**: Checkbox (hide this page from navigation menus)
+
+### **Links Section**
+
+* **Links**: Nested Content (flexible list of links, each with its own settings)
+
+---
+
+## Step 3: **Creating the Document Type in Umbraco**
+
+**Story:**
+Imagine you’re setting up a “Content Page” blueprint so all future pages are consistent, but flexible for editors’ needs.
+
+1. **Go to:** Umbraco Backoffice > Settings > Document Types.
+
+2. **Click:** “Create new Document Type.”
+
+3. **Name:** `Content Page`
+
+   * **Alias:** `contentPage`
+   * **Description:** “Flexible content page with hero, grid, navigation, and links.”
+   * **Icon:** Use a page or file icon.
+
+4. **Decide:** Should this be available as a child of the Home node, or anywhere? Set allowed parent/child nodes accordingly.
+
+---
+
+## Step 4: **Adding Groups and Fields**
+
+### 1. **Content Group**
+
+* **Group Name:** “Content”
+
+  * **Property:**
+
+    * **Page Content**
+
+      * Alias: `pageContent`
+      * Editor: **Rich Text Editor**
+      * Description: “Main page content.”
+    * **Content Grid**
+
+      * Alias: `contentGrid`
+      * Editor: **Grid Layout**
+      * Description: “Flexible content blocks.”
+
+### 2. **Hero Section Group**
+
+* **Group Name:** “Hero Section”
+
+  * **Property:**
+
+    * **Hero Title**
+
+      * Alias: `heroTitle`
+      * Editor: **Textbox**
+    * **Hero Subtitle**
+
+      * Alias: `heroSubtitle`
+      * Editor: **Textbox**
+    * **Hero Image**
+
+      * Alias: `heroImage`
+      * Editor: **Media Picker**
+    * **Hero Overlay Color**
+
+      * Alias: `heroOverlayColor`
+      * Editor: **Color Picker**
+
+### 3. **Navigation Section Group**
+
+* **Group Name:** “Navigation”
+
+  * **Property:**
+
+    * **Umbraco Navi Hide**
+
+      * Alias: `umbracoNaviHide`
+      * Editor: **Checkbox**
+      * Description: “Hide this page from navigation menus.”
+
+### 4. **Links Section Group**
+
+* **Group Name:** “Links”
+
+  * **Property:**
+
+    * **Links**
+
+      * Alias: `links`
+      * Editor: **Nested Content**
+      * Description: “Add one or more related links.”
+
+**Tip:**
+When configuring Nested Content:
+
+* Create a **Link** element type with fields like:
+
+  * **Link Text** (Textbox)
+  * **Link URL** (URL Picker or Multinode Treepicker for internal links)
+  * **Open in new tab?** (Checkbox)
+
+---
+
+## Step 5: **Using the Content Page Document Type**
+
+**Story:**
+Now, editors can create a new “Content Page” and see organized sections:
+
+* Add rich text or grid content.
+* Set up a beautiful hero with title, subtitle, image, and overlay color.
+* Choose if this page is hidden from navigation.
+* Add as many related links as needed.
+
+---
+
+## Step 6: **How to Render These Fields in Razor Views**
+
+Here’s a simple example for your view:
+
+```csharp
+@inherits Umbraco.Web.Mvc.UmbracoViewPage<ContentModels.ContentPage>
+@using ContentModels = Umbraco.Web.PublishedModels
+
+@{
+    // Hero Section
+    var heroTitle = Model.Value<string>("heroTitle");
+    var heroSubtitle = Model.Value<string>("heroSubtitle");
+    var heroImage = Model.Value<IPublishedContent>("heroImage");
+    var heroOverlayColor = Model.Value<string>("heroOverlayColor");
+
+    // Page Content
+    var pageContent = Model.Value("pageContent");
+    var contentGrid = Model.Value("contentGrid");
+
+    // Navigation
+    var navHide = Model.Value<bool>("umbracoNaviHide");
+
+    // Links (Nested Content)
+    var links = Model.Value<IEnumerable<IPublishedElement>>("links");
+}
+
+<!-- Hero Section -->
+@if (!string.IsNullOrWhiteSpace(heroTitle) || heroImage != null)
+{
+    <section class="hero" style="background-image:url('@heroImage?.Url()'); background-color:@heroOverlayColor;">
+        <h1>@heroTitle</h1>
+        <h2>@heroSubtitle</h2>
+    </section>
+}
+
+<!-- Main Content -->
+<div class="page-content">
+    @Html.Raw(pageContent?.ToString())
+    @* To render grid content, use Umbraco's grid helpers or custom partials *@
+</div>
+
+<!-- Links -->
+@if (links != null && links.Any())
+{
+    <ul class="related-links">
+        @foreach (var link in links)
+        {
+            var linkText = link.Value<string>("linkText");
+            var linkUrl = link.Value<string>("linkUrl");
+            var newTab = link.Value<bool>("openInNewTab");
+            <li>
+                <a href="@linkUrl" target="@(newTab ? "_blank" : "_self")">@linkText</a>
+            </li>
+        }
+    </ul>
+}
+```
+
+---
+
+## Step 7: **Why This Structure Works**
+
+* **Separation:** Each logical area (content, hero, navigation, links) is grouped for editor clarity.
+* **Flexibility:** Editors can build rich layouts and manage links as needed.
+* **Reusability:** The hero section and links can be used on many different pages, without re-inventing the wheel.
+* **Navigation Control:** Editors decide if the page shows up in site menus.
+
+---
+
+## Step 8: **Editor Experience**
+
+When an editor creates a “Content Page,” they see tabs or sections for:
+
+* **Content** (add text, grid layouts)
+* **Hero Section** (banner options)
+* **Navigation** (hide in menu)
+* **Links** (add as many as needed)
+
+**It’s organized, intuitive, and scalable!**
+
+---
+
+## Step 9: **What’s Next?**
+
+* Use similar patterns to create other page types (e.g., Blog, Product, Landing).
+* Explore **composition** in Umbraco to share groups/fields between multiple Document Types (great for reusing the Hero Section).
+* Add validation or required fields for more structure if needed.
+
+---
+
+## Recap
+
+* **Content Page Document Type** = organized, flexible, and editor-friendly.
+* Logical grouping helps editors and developers.
+* Nested Content makes lists (like links) manageable and dynamic.
+
+---
+
+## Page Content
+
+create a Page Conetnt Document type as a temparary Content section with pageContentText as a Textbox Type, for temp demo displays.
+
+---
+
+## Verify
+Nvigation Section with Umbraco Navi Hide Checkbox
+
+---
