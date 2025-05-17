@@ -227,6 +227,299 @@ Choose something like a gear ⚙️ or a toolbox.</p>
 
 ![Useful Links Permissions](https://github.com/user-attachments/assets/923fc8be-0c64-4155-885f-84d85de9a68f)
 
+---
+
+<h2>What is a Composition Document Type in Umbraco 8?</h2>
+<p><strong>Compositions</strong> in Umbraco 8 are a way to create <strong>reusable sets of fields</strong> (properties) that can be “mixed in” to multiple Document Types—kind of like adding “traits” or “features” to different content blueprints.</p>
+<h3>Think of it Like This:</h3>
+<ul>
+<li>
+<p><strong>Normal Document Types:</strong><br>
+Define the fields for a single content type (e.g., Blog Post, Product, Content Page).</p>
+</li>
+<li>
+<p><strong>Composition Document Types:</strong><br>
+Define a set of fields (like a “component” or “mixin”) that can be reused by multiple Document Types.</p>
+</li>
+</ul>
+<hr>
+<h2>Why Use Compositions?</h2>
+<ul>
+<li>
+<p><strong>DRY Principle:</strong> Avoid repeating the same fields across multiple Document Types.</p>
+</li>
+<li>
+<p><strong>Consistency:</strong> Ensure fields like SEO, Hero Section, or Metadata are always the same everywhere they’re used.</p>
+</li>
+<li>
+<p><strong>Maintainability:</strong> Update the composition in one place, and all Document Types using it get the change.</p>
+</li>
+</ul>
+<hr>
+<h2>Real-World Example</h2>
+<p>Let’s say you want every page on your site to have <strong>SEO fields</strong> (Meta Title, Meta Description, Open Graph Image).<br>
+Instead of adding these fields manually to every Document Type (Home, About, Blog, etc.), you:</p>
+<ol>
+<li>
+<p><strong>Create a “SEO” Composition Document Type</strong></p>
+<ul>
+<li>
+<p>Add fields: Meta Title, Meta Description, OG Image.</p>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>Attach the SEO Composition</strong> to any Document Type that needs SEO settings.</p>
+</li>
+</ol>
+<p>Now, each page that uses this composition automatically gets the SEO fields—no copy-pasting, no extra work.</p>
+<hr>
+<h2>How to Create and Use a Composition in Umbraco 8</h2>
+<ol>
+<li>
+<p><strong>Create a New Document Type (Composition):</strong></p>
+<ul>
+<li>
+<p>Go to <strong>Settings &gt; Document Types</strong>.</p>
+</li>
+<li>
+<p>Click “Create new Document Type.”</p>
+</li>
+<li>
+<p><strong>Name:</strong> “SEO” (or “Hero Section”, “Metadata”, etc.)</p>
+</li>
+<li>
+<p>Set “Allow as root” to <strong>No</strong> (this keeps it out of the content tree—it’s just for composing).</p>
+</li>
+<li>
+<p>Add your reusable fields (properties).</p>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>Add the Composition to Another Document Type:</strong></p>
+<ul>
+<li>
+<p>Edit any Document Type (e.g., Blog Post, Content Page).</p>
+</li>
+<li>
+<p>Go to the <strong>Compositions</strong> tab.</p>
+</li>
+<li>
+<p><strong>Select</strong> your SEO Composition.</p>
+</li>
+<li>
+<p>Save.<br>
+Now, this Document Type will include all the fields from the SEO Composition!</p>
+</li>
+</ul>
+</li>
+</ol>
+<hr>
+<h2>Visual Analogy</h2>
+<ul>
+<li>
+<p><strong>Compositions</strong> are like Lego bricks:</p>
+<ul>
+<li>
+<p>Build a brick (e.g., SEO fields).</p>
+</li>
+<li>
+<p>Attach that brick to any model (Document Type) you want.</p>
+</li>
+<li>
+<p>You can reuse the same brick in lots of places—just “click it in.”</p>
+</li>
+</ul>
+</li>
+</ul>
+<hr>
+<h2>Typical Use Cases</h2>
+<ul>
+<li>
+<p>SEO properties (meta fields, OG image)</p>
+</li>
+<li>
+<p>Hero sections (title, subtitle, background image)</p>
+</li>
+<li>
+<p>Common settings (visibility, publish date, tags)</p>
+</li>
+<li>
+<p>Social media fields</p>
+</li>
+</ul>
+<hr>
+<h2>Summary Table</h2>
+
+Term | Used For | Shows in Content Tree? | Typical Example
+-- | -- | -- | --
+Document Type | Pages, blocks, main content | Yes | Blog Post, Product
+Composition | Reusable field sets, shared by many types | No | SEO, Hero Section
+
+
+<hr>
+<h2>Key Points</h2>
+<ul>
+<li>
+<p><strong>Compositions</strong> = reusable field groups for Document Types.</p>
+</li>
+<li>
+<p>Keeps your site DRY, organized, and maintainable.</p>
+</li>
+<li>
+<p>Update in one place; affect many types.</p>
+</li>
+</ul>
+<hr>
+
+## Composition Call To Action 
+
+![Composition Call To Action](https://github.com/user-attachments/assets/6ef5060e-a495-478b-b0b2-cea8ba5358bb)
+
+![Composition Call To Action 2](https://github.com/user-attachments/assets/81c81084-91a0-4049-a269-653df9178fd7)
+
+---
+
+## Composition Hero
+
+![Composition Hero](https://github.com/user-attachments/assets/47b4b6c7-c9b1-4499-88fb-e03c182852f1)
+
+![Composition Hero 2](https://github.com/user-attachments/assets/2d56b97c-f06d-46ac-acbe-12506dfada72)
+
+---
+
+## Composition Navigation
+
+![Composition Navigation](https://github.com/user-attachments/assets/77d56b60-f4f4-421b-a181-9cebdae17a1b)
+
+---
+
+## Composition Useful Links
+
+![Composition Useful Links](https://github.com/user-attachments/assets/e2e54ff2-6552-4d08-bd14-b4ae6812f759)
+
+---
+
+## Contact Form
+
+![Contact Form](https://github.com/user-attachments/assets/fdd7e6bd-dff1-4c8f-b3e2-2e08444d2409)
+
+![Contact Form 2](https://github.com/user-attachments/assets/838e6826-6867-4c56-9662-e9b6cbfaacaf)
+
+## Contact Forms
+
+![Contact Forms](https://github.com/user-attachments/assets/34ecd84b-4f9d-4050-a8c8-9517438b832e)
+
+## Contact Forms List View
+
+![Contact Forms](https://github.com/user-attachments/assets/6c39d19f-409e-4f86-9108-aea5b52c9288)
+
+![Contact Forms List Views 2](https://github.com/user-attachments/assets/1a69abfe-ad84-4c01-abd8-413fd2906013)
+
+![Contact Forms List Views 3](https://github.com/user-attachments/assets/d5468585-2565-4282-80ae-493d67f33131)
+
+![Contact Forms List Views 4](https://github.com/user-attachments/assets/8ceed4e5-e97c-42e9-a29d-1934c7714a1f)
+
+![Contact Forms List Views 5](https://github.com/user-attachments/assets/e9290283-a647-4644-a02e-4093e3d9339a)
+
+---
+
+## Email
+
+![Email 1](https://github.com/user-attachments/assets/b9d095b8-4332-4b7e-ad76-0e0ea46be77a)
+
+![Email 2](https://github.com/user-attachments/assets/97652789-a404-435d-9a25-20a9beaac4d6)
+
+![Email 3](https://github.com/user-attachments/assets/10963edf-0596-433c-bc7b-6cb7b6936d4d)
+
+
+## Emails 
+![Emails](https://github.com/user-attachments/assets/0601bf83-cca8-4bf8-bfb2-54f10de9c780)
+### Emails Template Same List Content
+![Emails Same List Content Default](https://github.com/user-attachments/assets/999e00ae-79ba-4509-aa86-449ec41a6de3)
+### Permis
+![Emails Allow child nodes](https://github.com/user-attachments/assets/c74b8f72-2779-4e43-86ee-20ec11335215)
+sion
+
+
+![Email Template 1](https://github.com/user-attachments/assets/5588ced6-bb8d-4285-9cd0-26e5cfc53fc5)
+
+![Email Template 2](https://github.com/user-attachments/assets/1c2a0b25-9115-4ce3-a582-206f9917ee9d)
+
+![Email Templates](https://github.com/user-attachments/assets/10f65f92-cafc-4c61-ab7e-8c1f771b2bca)
+### Email Templates Same List Content
+![Email Templates Same List Content Default](https://github.com/user-attachments/assets/001227a0-d9b7-467a-8465-2e28a06bc3e9)
+### Permission
+![Email Templates Allow child noe Emails](https://github.com/user-attachments/assets/3c86ad0d-8885-4d5d-a6a9-680a46217d05)
+
+---
+
+## Login , Logout , My Account
+
+
+![Login](https://github.com/user-attachments/assets/b6c1cc38-74ff-4af6-a932-1b8f3017b9a8)
+
+![Logout](https://github.com/user-attachments/assets/7e9330a5-8bd6-4f88-8d5f-6bce77eb6964)
+
+![Register](https://github.com/user-attachments/assets/a02fb61f-0ed5-445e-a327-fcec8681505c)
+
+![Reset Password](https://github.com/user-attachments/assets/8154e2b0-1eeb-45bf-989a-d0911324b1ea)
+
+![My Account](https://github.com/user-attachments/assets/b8da4de8-61df-498b-ac87-2ef8ec87ec46)
+
+---
+
+## Search
+
+![Search](https://github.com/user-attachments/assets/2b458bca-669d-4cf9-b059-4662290d1765)
+
+
+![Search 2](https://github.com/user-attachments/assets/83abb906-0640-4d6c-a5fb-05e081688f87)
+
+---
+
+## Useful Link
+
+![Useful Link](https://github.com/user-attachments/assets/f9b91d10-e82d-445e-a7d0-a79ef52b50da)
+
+![Useful Link 2](https://github.com/user-attachments/assets/d90607c1-40f4-441a-941e-067367e304a6)
+
+
+## News Article
+
+![News Article 1](https://github.com/user-attachments/assets/0adc70a5-8be7-4b23-a83e-c4c915c86d15)
+
+![News Article 2](https://github.com/user-attachments/assets/75beba5b-44d9-47a8-806b-bdd96bf9c9c1)
+
+![News Article 3](https://github.com/user-attachments/assets/ad155a31-5ff2-4e2d-918c-bff19192ac87)
+
+![News Articles](https://github.com/user-attachments/assets/0165ea80-cd0c-4ac0-86fc-bbe379562a01)
+
+![News Articles 2](https://github.com/user-attachments/assets/f5d72dae-7ec0-4499-925e-118cbfc6e808)
+
+### Permission
+
+![News Articles Allow Child Nodes](https://github.com/user-attachments/assets/5b025460-6924-4794-8291-e5c4935b30d7)
+
+## Data
+
+![Data](https://github.com/user-attachments/assets/002fcd46-398f-4d1b-a84b-60cc931d3f71)
+
+### Permission
+
+![Data Child](https://github.com/user-attachments/assets/0704d50f-da15-4d2c-9865-954db32a8c12)
+
+## Home 
+
+![Home](https://github.com/user-attachments/assets/44509492-9bd1-4b32-b424-bf5d748bb39a)
+
+## Permission
+
+![Home Allow As Root](https://github.com/user-attachments/assets/c0d844e2-8d81-40fa-ab77-25b0d4e3b9e0)
+
+![Home Allow Child Nodes](https://github.com/user-attachments/assets/36e3bc83-c6d5-4b89-84a3-61cbb5ba0e02)
+
 
 <hr>
 <h2><strong>Step 2: Add the Site Settings Node</strong></h2>
