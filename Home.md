@@ -43,3 +43,10 @@ This tutorial is designed for developers and content managers who want to learn 
 **Let’s get started on buildin
 [HD+Site+Wireframes.pdf](https://github.com/user-attachments/files/20259123/HD%2BSite%2BWireframes.pdf)
 g "Highly Developed" from wireframe to a live, dynamic Umbraco website!**
+
+
+## Tutorial Video to Check 
+
+1. Section 8 Home Page (31,32,33,34)
+2. Section 9 About Page (43,44,,45,46,47,48)
+Section 12: Nested Content, Section 13: The News Article Page, Section 14
