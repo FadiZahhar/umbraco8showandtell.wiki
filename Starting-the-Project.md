@@ -233,6 +233,7 @@ Property | Type | Alias | Example Value
 -- | -- | -- | --
 Logo | Media Picker | logo | /media/1234/logo.png
 Site Name | Textstring | siteName | My Awesome Site
+Test Mode | boolean | Test mode state | true
 Facebook URL | Textstring | facebookUrl | https://facebook.com/mysite
 Instagram URL | Textstring | instagramUrl | https://instagram.com/mysite
 Twitter URL | Textstring | twitterUrl | https://twitter.com/mysite
