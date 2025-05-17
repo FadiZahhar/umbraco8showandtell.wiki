@@ -166,6 +166,27 @@ Choose something like a gear ⚙️ or a toolbox.</p>
 </li>
 </ol>
 <hr>
+![site settings 1](https://github.com/user-attachments/assets/186c66e0-7fdd-43dd-b5f6-8f679b4e22aa)
+
+![Site Settings 2](https://github.com/user-attachments/assets/3ca956e5-b40e-4a12-b186-dc477ef99983)
+
+![site settings 3](https://github.com/user-attachments/assets/9ca72f6f-c0e7-4af5-881e-d06199f8794a)
+
+![Site Settings 4](https://github.com/user-attachments/assets/8125d555-68b5-495e-b0e4-7a614c79b68f)
+
+![Site Settings 5](https://github.com/user-attachments/assets/d3ae56a0-8b40-4039-8167-f1bc52ff9a72)
+
+![Site Settings 6](https://github.com/user-attachments/assets/f5838bc3-cae2-4740-a896-ef02fcbf1ffc)
+
+
+## Permission
+
+![Allow as root](https://github.com/user-attachments/assets/64a8c526-318e-4c18-ae35-3384d0c84792)
+
+<hr>
+
+
+<hr>
 <h2><strong>Step 2: Add the Site Settings Node</strong></h2>
 <ol>
 <li>
