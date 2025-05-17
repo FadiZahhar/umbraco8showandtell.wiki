@@ -166,6 +166,7 @@ Choose something like a gear ⚙️ or a toolbox.</p>
 </li>
 </ol>
 <hr>
+
 ![site settings 1](https://github.com/user-attachments/assets/186c66e0-7fdd-43dd-b5f6-8f679b4e22aa)
 
 ![Site Settings 2](https://github.com/user-attachments/assets/3ca956e5-b40e-4a12-b186-dc477ef99983)
