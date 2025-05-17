@@ -909,3 +909,213 @@ Strongly Typed (Models Builder) | @Model.Foo | ✅ | ✅ | ✅
 </li>
 </ul>
 <hr>
+
+<h1><strong>Dynamic Navbar in Umbraco 8 — Step-by-Step</strong></h1>
+<hr>
+<h2><strong>1. Understand the Content Tree Structure</strong></h2>
+<p>In Umbraco, navigation menus are usually based on the <strong>root node’s children</strong>—the main pages at the top of your Content tree.</p>
+<p>Example Content tree:</p>
+<pre><code>Content
+├─ Home (root)
+├─ About
+├─ Services
+├─ Contact
+├─ ... (others)
+</code></pre>
+<p>Only the pages set to <strong>“Show in navigation”</strong> (via <code inline="">IsVisible()</code>) will appear in the navbar.</p>
+<hr>
+<h2><strong>2. Locate or Create <code inline="">NavBar.cshtml</code></strong></h2>
+<p><strong>Location:</strong><br>
+<code inline="">/Views/Partials/NavBar.cshtml</code></p>
+<hr>
+<h2><strong>3. Bootstrap 4 Navbar Razor Code (Dynamic &amp; Responsive)</strong></h2>
+<p>Paste or update the following code:</p>
+<pre><code class="language-cshtml">@inherits Umbraco.Web.Mvc.UmbracoViewPage
+
+&lt;nav class="navbar navbar-expand-lg navbar-light bg-light"&gt;
+    &lt;a class="navbar-brand" href="/"&gt;
+        @Umbraco.Field("siteName", recursive: true)
+    &lt;/a&gt;
+    &lt;button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav"
+        aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"&gt;
+        &lt;span class="navbar-toggler-icon"&gt;&lt;/span&gt;
+    &lt;/button&gt;
+    &lt;div class="collapse navbar-collapse" id="navbarNav"&gt;
+        &lt;ul class="navbar-nav ml-auto"&gt;
+            @{
+                // Get the root node (e.g., Home)
+                var root = Umbraco.ContentAtRoot().FirstOrDefault();
+                if (root != null)
+                {
+                    // Loop through each visible child (top-level nav items)
+                    foreach (var page in root.Children().Where(x =&gt; x.IsVisible()))
+                    {
+                        // Add "active" class if this is the current page
+                        var isActive = (page.Id == Model.Id) ? "active" : "";
+                        &lt;li class="nav-item @isActive"&gt;
+                            &lt;a class="nav-link" href="@page.Url"&gt;@page.Name&lt;/a&gt;
+                        &lt;/li&gt;
+                    }
+                }
+            }
+        &lt;/ul&gt;
+    &lt;/div&gt;
+&lt;/nav&gt;
+</code></pre>
+<hr>
+<h2><strong>4. Explanation and Best Practices</strong></h2>
+<ul>
+<li>
+<p><strong><code inline="">Umbraco.ContentAtRoot().FirstOrDefault()</code></strong>: Gets the root of your site (usually "Home").</p>
+</li>
+<li>
+<p><strong><code inline="">.Children().Where(x =&gt; x.IsVisible())</code></strong>: Loops only through pages set to show in navigation.</p>
+</li>
+<li>
+<p><strong><code inline="">page.Id == Model.Id</code></strong>: Highlights the current page as active for user feedback.</p>
+</li>
+<li>
+<p><strong><code inline="">@Umbraco.Field("siteName", recursive: true)</code></strong>: Uses your global Site Name for the brand link.</p>
+</li>
+</ul>
+<hr>
+<h2><strong>5. Add to Your Master Layout</strong></h2>
+<p>In your <code inline="">/Views/main.cshtml</code> (master layout), include the navbar like this:</p>
+<pre><code class="language-cshtml">@Html.Partial("Partials/NavBar")
+</code></pre>
+<hr>
+<h2><strong>6. How to Add Dropdowns or More Levels</strong></h2>
+<p>For most sites, <strong>top-level navigation is enough</strong>. If you want dropdowns for child pages, add inside the loop:</p>
+<pre><code class="language-cshtml">@if (page.Children().Any(x =&gt; x.IsVisible()))
+{
+    // Render dropdown menu
+}
+</code></pre>
+<p>But keep it simple at first—expand later if you have a lot of subpages.</p>
+<hr>
+<h2><strong>7. To Update Navigation:</strong></h2>
+<ul>
+<li>
+<p>Just add, rename, or re-order pages in Umbraco’s Content section.</p>
+</li>
+<li>
+<p>Set “Show in navigation” for any page you want in the menu.</p>
+</li>
+<li>
+<p>The navigation updates automatically—<strong>no code changes needed</strong>.</p>
+</li>
+</ul>
+<hr>
+<h2><strong>8. Summary Table</strong></h2>
+
+Step | File | Action
+-- | -- | --
+Dynamic Nav | /Views/Partials/NavBar.cshtml | Use code above for dynamic nav
+Add to Layout | /Views/main.cshtml | @Html.Partial("Partials/NavBar")
+Control Nav | Umbraco Content section (backoffice) | Use “Show in navigation” toggle
+
+
+<hr>
+<h2><strong>9. Result</strong></h2>
+<ul>
+<li>
+<p><strong>Responsive Bootstrap navbar</strong></p>
+</li>
+<li>
+<p><strong>Reflects real-time Content tree</strong></p>
+</li>
+<li>
+<p><strong>Highlights current page</strong></p>
+</li>
+<li>
+<p><strong>Zero hard-coded links!</strong></p>
+</li>
+</ul>
+<hr>
+
+<h1><strong>Step-by-Step: Cookie Consent with <code inline="">CookieConsent.js</code> in Umbraco 8</strong></h1>
+<hr>
+<h2><strong>1. Create the Partial for Cookie Consent</strong></h2>
+<p><strong>Location:</strong><br>
+<code inline="">/Views/Partials/CookieConsent.cshtml</code></p>
+<p><strong>Code:</strong></p>
+<pre><code class="language-cshtml">@inherits Umbraco.Web.Mvc.UmbracoViewPage
+
+&lt;div class="cookie-consent" id="cookieConsent" style="display:none;position:fixed;bottom:0;width:100%;background:#333;color:#fff;padding:1rem;z-index:1000;"&gt;
+    This website uses cookies to ensure you get the best experience.
+    &lt;button class="btn btn-primary btn-sm" id="acceptCookies"&gt;Accept&lt;/button&gt;
+&lt;/div&gt;
+</code></pre>
+<hr>
+<h2><strong>2. Create the JavaScript File</strong></h2>
+<p><strong>Location suggestion:</strong><br>
+<code inline="">/wwwroot/js/CookieConsent.js</code><br>
+<em>(or wherever you keep your static files; for Umbraco 8, <code inline="">~/js/</code> or <code inline="">/Scripts/</code> is common)</em></p>
+<p><strong>Code:</strong></p>
+<pre><code class="language-js">// /js/CookieConsent.js
+
+document.addEventListener("DOMContentLoaded", function () {
+    // Only show if not previously accepted
+    if (!localStorage.getItem('cookieConsentAccepted')) {
+        var consent = document.getElementById('cookieConsent');
+        if (consent) consent.style.display = "block";
+    }
+    var acceptBtn = document.getElementById('acceptCookies');
+    if (acceptBtn) {
+        acceptBtn.addEventListener('click', function () {
+            localStorage.setItem('cookieConsentAccepted', 'true');
+            var consent = document.getElementById('cookieConsent');
+            if (consent) consent.style.display = "none";
+        });
+    }
+});
+</code></pre>
+<hr>
+<h2><strong>3. Reference the Partial and Script in Your Layout</strong></h2>
+<p><strong>In <code inline="">/Views/main.cshtml</code>:</strong></p>
+<ol>
+<li>
+<p>Add the partial where you want the popup (usually before <code inline="">&lt;/body&gt;</code>):</p>
+<pre><code class="language-cshtml">@Html.Partial("Partials/CookieConsent")
+</code></pre>
+</li>
+<li>
+<p><strong>Add the script tag after jQuery/Bootstrap and before <code inline="">&lt;/body&gt;</code>:</strong></p>
+<pre><code class="language-html">&lt;script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"&gt;&lt;/script&gt;
+&lt;script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"&gt;&lt;/script&gt;
+&lt;script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"&gt;&lt;/script&gt;
+&lt;script src="~/js/CookieConsent.js"&gt;&lt;/script&gt;
+</code></pre>
+<p><em>(Adjust the path to where you put the JS file.)</em></p>
+</li>
+</ol>
+<hr>
+<h2><strong>4. Result and Best Practices</strong></h2>
+<ul>
+<li>
+<p>The cookie consent bar appears at the bottom of the page <strong>only if the user hasn’t accepted before</strong>.</p>
+</li>
+<li>
+<p>Clicking <strong>Accept</strong> stores the flag in <code inline="">localStorage</code> and hides the bar.</p>
+</li>
+<li>
+<p>The logic is now modular and can be maintained/extended easily (translations, expiry, etc).</p>
+</li>
+</ul>
+<hr>
+<h2><strong>Summary Table</strong></h2>
+
+Step | File/Location | What to Do
+-- | -- | --
+Partial | /Views/Partials/CookieConsent.cshtml | Create the HTML structure
+JS File | /js/CookieConsent.js | Add JS logic for showing/hiding on user action
+Reference | /Views/main.cshtml | Add @Html.Partial and <script src=...> tags
+
+
+<hr>
+<h2><strong>Extra</strong></h2>
+<ul>
+<li>
+<p>For full compliance (GDPR, etc.), you may want to link a “Learn more” to your privacy policy, or use a cookie management library in production.</p>
+</li>
+</ul>
