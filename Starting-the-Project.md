@@ -186,6 +186,47 @@ Choose something like a gear ⚙️ or a toolbox.</p>
 
 <hr>
 
+## Page Content
+
+![Page Content](https://github.com/user-attachments/assets/c277760e-7c6d-4617-8812-845e3dca222f)
+
+### Permission Is Element Type
+
+![Page Content is Element Type](https://github.com/user-attachments/assets/61738115-49d6-46cd-9c34-2fa8aa560fdb)
+
+
+---
+
+## Content Page 
+
+![Content Page 1](https://github.com/user-attachments/assets/0b9a8855-44b5-4664-a013-43a8e184c7bc)
+
+![Content Page 2](https://github.com/user-attachments/assets/477c130b-25c6-48af-820e-07ad4b20024a)
+
+![Content Page 3](https://github.com/user-attachments/assets/e418226a-50f3-4665-8e79-169ef91bb3d6)
+
+![Content Page 4](https://github.com/user-attachments/assets/654f288f-49da-44d0-9cc3-ac61d916357f)
+
+![Content Page 5](https://github.com/user-attachments/assets/999d1645-d40f-4e41-813c-63c675dae8cc)
+
+---
+
+## Verify
+
+![Verify](https://github.com/user-attachments/assets/91a6cf02-da41-4afc-9cfa-b913b5e7060b)
+
+---
+
+## Useful Link
+
+![Useful Link](https://github.com/user-attachments/assets/d0ddd1fc-a67c-43ff-9140-db01c7af3b41)
+
+![Useful Link 2](https://github.com/user-attachments/assets/10d6d055-d7bc-45e9-a72c-41384270cea1)
+
+## Permission
+
+![Useful Links Permissions](https://github.com/user-attachments/assets/923fc8be-0c64-4155-885f-84d85de9a68f)
+
 
 <hr>
 <h2><strong>Step 2: Add the Site Settings Node</strong></h2>
