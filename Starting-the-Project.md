@@ -240,3 +240,541 @@ Twitter URL | Textstring | twitterUrl | https://twitter.com/mysite
 
 
 <hr>
+
+<p>Your Views Folder Structure should be as following <code inline="">Views</code> folder:</p>
+<pre><code>Views/
+  About.cshtml
+  Home.cshtml
+  main.cshtml
+  Web.config
+  /Partials
+    NavBar.cshtml
+    Footer.cshtml
+    /Grid
+      Bootstrap3.cshtml
+      Bootstrap3-Fluid.cshtml
+      /Editors
+        Base.cshtml
+        Embed.cshtml
+        Macro.cshtml
+        Media.cshtml
+        Rte.cshtml
+        Textstring.cshtml
+</code></pre>
+<p>You’re using:</p>
+<ul>
+<li>
+<p>A main layout file: <strong>main.cshtml</strong></p>
+</li>
+<li>
+<p>Partials: <strong>NavBar.cshtml</strong>, <strong>Footer.cshtml</strong></p>
+</li>
+<li>
+<p>Grid/Editors: for advanced content—these are fine as-is for the layout tutorial</p>
+</li>
+</ul>
+<hr>
+<h2><strong>How to Apply the Tutorial to Your Project’s Files</strong></h2>
+<p>Here’s a step-by-step guide <strong>customized to your actual folder and file names</strong>.</p>
+<hr>
+<h3><strong>1. Use <code inline="">main.cshtml</code> as Your Master Layout</strong></h3>
+<p><strong>File:</strong> <code inline="">Views/main.cshtml</code><br>
+This is your <code inline="">_Layout.cshtml</code> equivalent!</p>
+<h4><strong>A. Add Third-Party Libraries to <code inline="">&lt;head&gt;</code> and Before <code inline="">&lt;/body&gt;</code></strong></h4>
+<p>Add these lines to the <code inline="">&lt;head&gt;</code> section of <code inline="">main.cshtml</code>:</p>
+<pre><code class="language-html">&lt;!-- Bootstrap 4 CSS --&gt;
+&lt;link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" /&gt;
+&lt;!-- Google Fonts --&gt;
+&lt;link href="https://fonts.googleapis.com/css?family=Roboto:400,700&amp;display=swap" rel="stylesheet" /&gt;
+&lt;!-- Font Awesome --&gt;
+&lt;link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" /&gt;
+</code></pre>
+<p>Just before <code inline="">&lt;/body&gt;</code>, add:</p>
+<pre><code class="language-html">&lt;!-- Scripts: jQuery, Popper, Bootstrap --&gt;
+&lt;script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"&gt;&lt;/script&gt;
+&lt;script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"&gt;&lt;/script&gt;
+&lt;script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"&gt;&lt;/script&gt;
+
+&lt;script&gt;
+    // Cookie Consent Logic
+    $(document).ready(function () {
+        if (!localStorage.getItem('cookieConsentAccepted')) {
+            $('#cookieConsent').fadeIn();
+        }
+        $('#acceptCookies').on('click', function () {
+            localStorage.setItem('cookieConsentAccepted', 'true');
+            $('#cookieConsent').fadeOut();
+        });
+    });
+&lt;/script&gt;
+</code></pre>
+<hr>
+<h3><strong>2. Render Shared Components (Partials) Inside Your Layout</strong></h3>
+<p>In <code inline="">main.cshtml</code>, <strong>replace any static navigation/footer HTML with calls to your partials</strong>:</p>
+<pre><code class="language-cshtml">@Html.Partial("Partials/NavBar")
+...
+@RenderBody()
+...
+@Html.Partial("Partials/Footer")
+...
+@Html.Partial("Partials/CookieConsent") &lt;!-- (You'll need to add this file, see below) --&gt;
+</code></pre>
+<hr>
+<h3><strong>3. Create the Cookie Consent Partial</strong></h3>
+<p><strong>File:</strong> <code inline="">Views/Partials/CookieConsent.cshtml</code></p>
+<pre><code class="language-cshtml">@inherits Umbraco.Web.Mvc.UmbracoViewPage
+
+&lt;div class="cookie-consent" id="cookieConsent" style="display:none;position:fixed;bottom:0;width:100%;background:#333;color:#fff;padding:1rem;z-index:1000;"&gt;
+    This website uses cookies to ensure you get the best experience.
+    &lt;button class="btn btn-primary btn-sm" id="acceptCookies"&gt;Accept&lt;/button&gt;
+&lt;/div&gt;
+</code></pre>
+<hr>
+<h3><strong>4. Use Your Layout in Page Templates</strong></h3>
+<p>In each template (e.g., <code inline="">Views/Home.cshtml</code>, <code inline="">Views/About.cshtml</code>), set:</p>
+<pre><code class="language-cshtml">@{
+    Layout = "main.cshtml";
+}
+</code></pre>
+<p>Write your page-specific content below that.</p>
+<hr>
+<h3><strong>5. Navigation and Footer</strong></h3>
+<h4><strong>A. Navigation</strong> (<code inline="">Views/Partials/NavBar.cshtml</code>)</h4>
+<p>Enhance if needed to loop through your root nodes, for example:</p>
+<pre><code class="language-cshtml">@inherits Umbraco.Web.Mvc.UmbracoViewPage
+
+&lt;nav class="navbar navbar-expand-lg navbar-light bg-light"&gt;
+  &lt;a class="navbar-brand" href="/"&gt;@Umbraco.Field("siteName", recursive: true)&lt;/a&gt;
+  &lt;button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav"
+    aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"&gt;
+    &lt;span class="navbar-toggler-icon"&gt;&lt;/span&gt;
+  &lt;/button&gt;
+  &lt;div class="collapse navbar-collapse" id="navbarNav"&gt;
+    &lt;ul class="navbar-nav ml-auto"&gt;
+      @{
+          var root = Umbraco.ContentAtRoot().FirstOrDefault();
+          if (root != null)
+          {
+              foreach (var page in root.Children().Where(x =&gt; x.IsVisible()))
+              {
+                  &lt;li class="nav-item"&gt;
+                      &lt;a class="nav-link" href="@page.Url"&gt;@page.Name&lt;/a&gt;
+                  &lt;/li&gt;
+              }
+          }
+      }
+    &lt;/ul&gt;
+  &lt;/div&gt;
+&lt;/nav&gt;
+</code></pre>
+<h4><strong>B. Footer</strong> (<code inline="">Views/Partials/Footer.cshtml</code>)</h4>
+<p>Enhance as needed; for example:</p>
+<pre><code class="language-cshtml">@inherits Umbraco.Web.Mvc.UmbracoViewPage
+
+&lt;footer class="bg-dark text-light text-center py-4 mt-5"&gt;
+    &lt;div&gt;
+        &lt;span&gt;&amp;copy; @DateTime.Now.Year @Umbraco.Field("siteName", recursive: true) | All rights reserved.&lt;/span&gt;
+    &lt;/div&gt;
+    &lt;div&gt;
+        &lt;a href="#" class="text-light mx-2"&gt;&lt;i class="fab fa-facebook"&gt;&lt;/i&gt;&lt;/a&gt;
+        &lt;a href="#" class="text-light mx-2"&gt;&lt;i class="fab fa-instagram"&gt;&lt;/i&gt;&lt;/a&gt;
+        &lt;a href="#" class="text-light mx-2"&gt;&lt;i class="fab fa-twitter"&gt;&lt;/i&gt;&lt;/a&gt;
+    &lt;/div&gt;
+&lt;/footer&gt;
+</code></pre>
+<hr>
+<h3><strong>6. (Optional) Style Adjustments</strong></h3>
+<p>You can keep your CSS in the <code inline="">&lt;style&gt;</code> tag in <code inline="">main.cshtml</code> or add a custom CSS file and link it in the head.</p>
+<hr>
+<h2><strong>Summary Table (Your Project’s Structure)</strong></h2>
+
+File Location | Purpose
+-- | --
+Views/main.cshtml | Main layout (“master page”)
+Views/Partials/NavBar.cshtml | Navigation bar partial
+Views/Partials/Footer.cshtml | Footer partial
+Views/Partials/CookieConsent.cshtml | Cookie consent popup partial
+Views/Home.cshtml, etc. | Actual page templates
+
+
+<hr>
+<h2><strong>What to Do Next (Step-by-Step, In Your Project):</strong></h2>
+<ol>
+<li>
+<p><strong>Edit <code inline="">main.cshtml</code>:</strong></p>
+<ul>
+<li>
+<p>Add the library references in <code inline="">&lt;head&gt;</code> and before <code inline="">&lt;/body&gt;</code>.</p>
+</li>
+<li>
+<p>Insert <code inline="">@Html.Partial</code> for NavBar, Footer, and CookieConsent in the correct spots.</p>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>Create <code inline="">CookieConsent.cshtml</code></strong> in <code inline="">/Views/Partials/</code> with the code above.</p>
+</li>
+<li>
+<p><strong>Check NavBar and Footer:</strong></p>
+<ul>
+<li>
+<p>If needed, update their code per examples to support Bootstrap and dynamic site data.</p>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>Set the Layout</strong> in all page templates (<code inline="">Home.cshtml</code>, <code inline="">About.cshtml</code>, etc.):</p>
+<pre><code class="language-cshtml">@{
+    Layout = "main.cshtml";
+}
+</code></pre>
+</li>
+<li>
+<p><strong>Test the site</strong> to make sure the layout, navigation, footer, and cookie consent show as expected.</p>
+</li>
+</ol>
+<hr>
+
+## **Final: `/Views/main.cshtml`**
+
+```cshtml
+@inherits Umbraco.Web.Mvc.UmbracoViewPage
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>
+        @if (Umbraco.Field("title", recursive: true).HasValue())
+        {
+            @Umbraco.Field("title", recursive: true)
+        }
+        else
+        {
+            @Umbraco.Field("siteName", recursive: true)
+        }
+    </title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    
+    <!-- Bootstrap 4 CSS -->
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" />
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css?family=Roboto:400,700&display=swap" rel="stylesheet" />
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
+
+    <style>
+        body { font-family: 'Roboto', Arial, sans-serif; }
+        .cookie-consent { position: fixed; bottom: 0; width: 100%; background: #333; color: #fff; padding: 1rem; display: none; z-index: 1000; }
+        .cookie-consent button { margin-left: 1rem; }
+    </style>
+    @RenderSection("Head", required: false)
+</head>
+<body>
+
+    <!-- NAVIGATION -->
+    @Html.Partial("Partials/NavBar")
+
+    <!-- PAGE CONTENT -->
+    <main class="container my-4">
+        @RenderBody()
+    </main>
+
+    <!-- FOOTER -->
+    @Html.Partial("Partials/Footer")
+
+    <!-- COOKIE CONSENT -->
+    @Html.Partial("Partials/CookieConsent")
+
+    <!-- SCRIPTS -->
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+    <script>
+        // Cookie Consent Logic
+        $(document).ready(function () {
+            if (!localStorage.getItem('cookieConsentAccepted')) {
+                $('#cookieConsent').fadeIn();
+            }
+            $('#acceptCookies').on('click', function () {
+                localStorage.setItem('cookieConsentAccepted', 'true');
+                $('#cookieConsent').fadeOut();
+            });
+        });
+    </script>
+    @RenderSection("Scripts", required: false)
+</body>
+</html>
+```
+
+---
+
+## **What Else You Need**
+
+### **1. `/Views/Partials/CookieConsent.cshtml`**
+
+Create this file if it does not exist:
+
+```cshtml
+@inherits Umbraco.Web.Mvc.UmbracoViewPage
+
+<div class="cookie-consent" id="cookieConsent">
+    This website uses cookies to ensure you get the best experience.
+    <button class="btn btn-primary btn-sm" id="acceptCookies">Accept</button>
+</div>
+```
+
+---
+
+### **2. Link Layout in Pages**
+
+At the top of each of your page templates (e.g., `Home.cshtml`, `About.cshtml`):
+
+```cshtml
+@{
+    Layout = "main.cshtml";
+}
+```
+
+---
+
+### **3. NavBar and Footer**
+
+* The partials already exist:
+
+  * `/Views/Partials/NavBar.cshtml`
+  * `/Views/Partials/Footer.cshtml`
+* Make sure they use Bootstrap classes and pull dynamic data as needed (see earlier examples for dynamic navigation and footer).
+
+---
+
+### **4. Test**
+
+* Start your site.
+* You should see:
+
+  * Bootstrap/Font Awesome styling
+  * Your navigation and footer
+  * Page content in the main container
+  * Cookie consent banner on first visit (should disappear on click and not return after reload)
+
+---
+
+## **1. Navigation Partial: `/Views/Partials/NavBar.cshtml`**
+
+### **Checklist for a Good Bootstrap Navigation in Umbraco:**
+
+* Uses Bootstrap 4 markup and classes.
+* Loops through **children of the root node** to build top-level navigation.
+* Hides nodes not meant for navigation (`IsVisible()`).
+* Highlights the current page (optional, but a nice touch).
+
+### **Review/Upgrade Example:**
+
+```cshtml
+@inherits Umbraco.Web.Mvc.UmbracoViewPage
+
+<nav class="navbar navbar-expand-lg navbar-light bg-light">
+  <a class="navbar-brand" href="/">
+    @Umbraco.Field("siteName", recursive: true)
+  </a>
+  <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav"
+    aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+    <span class="navbar-toggler-icon"></span>
+  </button>
+  <div class="collapse navbar-collapse" id="navbarNav">
+    <ul class="navbar-nav ml-auto">
+      @{
+          var root = Umbraco.ContentAtRoot().FirstOrDefault();
+          if (root != null)
+          {
+              foreach (var page in root.Children().Where(x => x.IsVisible()))
+              {
+                  var isActive = page.Id == Model.Id ? "active" : "";
+                  <li class="nav-item @isActive">
+                      <a class="nav-link" href="@page.Url">@page.Name</a>
+                  </li>
+              }
+          }
+      }
+    </ul>
+  </div>
+</nav>
+```
+
+**What this does:**
+
+* Gets the root node (your homepage or site root).
+* Loops through all visible children (i.e., pages set to show in navigation).
+* Renders each as a Bootstrap navigation item.
+* Adds the `active` class if the item matches the current page.
+
+---
+
+## **2. Footer Partial: `/Views/Partials/Footer.cshtml`**
+
+### **Checklist for a Good Footer:**
+
+* Uses Bootstrap for layout.
+* Dynamically displays the site name and current year.
+* Optionally links to social networks—ideally, these would be pulled from Site Settings (see earlier tutorial), but can be hard-coded as placeholders.
+
+### **Review/Upgrade Example:**
+
+```cshtml
+@inherits Umbraco.Web.Mvc.UmbracoViewPage
+
+<footer class="bg-dark text-light text-center py-4 mt-5">
+    <div>
+        <span>&copy; @DateTime.Now.Year @Umbraco.Field("siteName", recursive: true) | All rights reserved.</span>
+    </div>
+    <div>
+        <a href="#" class="text-light mx-2"><i class="fab fa-facebook"></i></a>
+        <a href="#" class="text-light mx-2"><i class="fab fa-instagram"></i></a>
+        <a href="#" class="text-light mx-2"><i class="fab fa-twitter"></i></a>
+    </div>
+</footer>
+```
+
+---
+
+## **3. Does This Adapt to Your Content?**
+
+* **If your content tree is:**
+
+  ```
+  Content
+  ├─ Home
+  ├─ About
+  ├─ Contact
+  ├─ (others)
+  ```
+
+  All pages under root (and set to “Show in navigation”) will **automatically appear in the navigation bar**.
+* **The site name** will always pull from the root node (ensure your Home/root node has the `siteName` property).
+
+---
+
+## **How to Test:**
+
+1. **Add pages** in the Content tree, set “Show in navigation.”
+2. **Reload the site**—they should appear in the navigation, styled by Bootstrap.
+3. **Footer** always shows the current year and site name.
+4. **Mobile?** Resize your window—the Bootstrap nav should collapse into a hamburger menu.
+
+---
+
+## **If You Want Dynamic Social Links in Footer:**
+
+Update the footer to pull from your Site Settings node, like this (if you set those up):
+
+```cshtml
+@{
+    var root = Umbraco.ContentAtRoot().FirstOrDefault();
+    var siteSettings = root?.DescendantsOrSelf("siteSettings").FirstOrDefault();
+}
+<footer class="bg-dark text-light text-center py-4 mt-5">
+    <div>
+        <span>&copy; @DateTime.Now.Year @Umbraco.Field("siteName", recursive: true) | All rights reserved.</span>
+    </div>
+    <div>
+        @if (siteSettings != null)
+        {
+            if (!string.IsNullOrWhiteSpace(siteSettings.Value<string>("facebookUrl")))
+            {
+                <a href="@siteSettings.Value<string>("facebookUrl")" class="text-light mx-2" target="_blank"><i class="fab fa-facebook"></i></a>
+            }
+            // Repeat for instagramUrl, twitterUrl, etc.
+        }
+    </div>
+</footer>
+```
+
+*(Replace `"siteSettings"`, `"facebookUrl"` etc. with your actual Document Type and field aliases)*
+
+---
+
+## **Summary**
+
+* Your current partials **do** adapt to your content tree if they use the above Razor code.
+* Bootstrap 4 ensures navigation/footer are responsive and styled.
+* The footer and navigation update automatically as you add, remove, or rename nodes in the backoffice.
+
+---
+
+### **Assumptions**
+
+* You have a **Site Settings** Document Type (alias: `siteSettings`) in your Content tree.
+* It has fields like:
+
+  * `facebookUrl`
+  * `instagramUrl`
+  * `twitterUrl`
+* The settings node is typically under the root of your Content tree.
+
+---
+
+## **Final `/Views/Partials/Footer.cshtml`**
+
+```cshtml
+@inherits Umbraco.Web.Mvc.UmbracoViewPage
+
+@{
+    var root = Umbraco.ContentAtRoot().FirstOrDefault();
+    var siteSettings = root?.DescendantsOrSelf("siteSettings").FirstOrDefault();
+}
+
+<footer class="bg-dark text-light text-center py-4 mt-5">
+    <div>
+        <span>&copy; @DateTime.Now.Year @Umbraco.Field("siteName", recursive: true) | All rights reserved.</span>
+    </div>
+    <div>
+        @if (siteSettings != null)
+        {
+            if (!string.IsNullOrWhiteSpace(siteSettings.Value<string>("facebookUrl")))
+            {
+                <a href="@siteSettings.Value<string>("facebookUrl")" class="text-light mx-2" target="_blank" rel="noopener">
+                    <i class="fab fa-facebook"></i>
+                </a>
+            }
+            if (!string.IsNullOrWhiteSpace(siteSettings.Value<string>("instagramUrl")))
+            {
+                <a href="@siteSettings.Value<string>("instagramUrl")" class="text-light mx-2" target="_blank" rel="noopener">
+                    <i class="fab fa-instagram"></i>
+                </a>
+            }
+            if (!string.IsNullOrWhiteSpace(siteSettings.Value<string>("twitterUrl")))
+            {
+                <a href="@siteSettings.Value<string>("twitterUrl")" class="text-light mx-2" target="_blank" rel="noopener">
+                    <i class="fab fa-twitter"></i>
+                </a>
+            }
+        }
+    </div>
+</footer>
+```
+
+---
+
+### **How this works:**
+
+* **Finds the Site Settings node** (`siteSettings`), starting from the root.
+* **Checks if each social link is present** (not empty or null).
+* **Outputs a link/icon** only if the value exists.
+* **Best practice:**
+
+  * Uses `target="_blank"` and `rel="noopener"` for security when opening new tabs.
+
+---
+
+### **Now in Umbraco Backoffice:**
+
+* Go to your **Site Settings** node.
+* Enter your Facebook, Instagram, Twitter URLs.
+* If a field is empty, its icon won’t appear in the footer.
+
+---
+
+
