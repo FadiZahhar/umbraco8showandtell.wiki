@@ -1,36 +1,18 @@
-## 🏗️ Project Structure Overview
+# **1. Create the POCO Model**
 
-```
-/App_Plugins/BookManager/
-    /dashboard/
-        dashboard.html
-        dashboard.controller.js
-    /services/
-        bookService.js
-/Controllers/
-    BookApiController.cs
-/Models/
-    Book.cs
-/Repositories/
-    BookRepository.cs
-/Services/
-    BookService.cs
-/Composers/
-    BookManagerComposer.cs
-/Migrations/
-    CreateBookTableMigration.cs
-```
-
----
-
-## 1️⃣ Create the Book Model (`Book.cs`)
+Umbraco 8 prefers PetaPoco attributes on your data model, but for migrations, you mostly just need a matching class for easier use (optional for pure migration).
 
 ```csharp
-namespace YourNamespace.Models
+using NPoco;
+
+namespace HighlyDeveloped.Core.Models
 {
+    [TableName("Books")]
+    [PrimaryKey("Id", AutoIncrement = true)]
     public class Book
     {
         public int Id { get; set; }
+
         public string Title { get; set; }
         public string Author { get; set; }
         public int Year { get; set; }
@@ -41,15 +23,14 @@ namespace YourNamespace.Models
 
 ---
 
-## 2️⃣ Create the Custom Table Migration (`CreateBookTableMigration.cs`)
+# **2. Migration Class**
 
-You need a table for books—do this with an Umbraco migration.
+Follow the Umbraco migration pattern using `MigrationBase`, but be sure to use the recommended helpers for Umbraco 8. **Avoid custom SQL for the table creation**; always use the `Create.Table` API.
 
 ```csharp
 using Umbraco.Core.Migrations;
-using Umbraco.Core.Persistence.DatabaseAnnotations;
 
-namespace YourNamespace.Migrations
+namespace HighlyDeveloped.Core.Migrations
 {
     public class CreateBookTableMigration : MigrationBase
     {
@@ -61,10 +42,10 @@ namespace YourNamespace.Migrations
             {
                 Create.Table("Books")
                     .WithColumn("Id").AsInt32().PrimaryKey("PK_Books_Id").Identity()
-                    .WithColumn("Title").AsString(255)
-                    .WithColumn("Author").AsString(255)
-                    .WithColumn("Year").AsInt32()
-                    .WithColumn("ISBN").AsString(50)
+                    .WithColumn("Title").AsString(255).NotNullable()
+                    .WithColumn("Author").AsString(255).NotNullable()
+                    .WithColumn("Year").AsInt32().NotNullable()
+                    .WithColumn("ISBN").AsString(50).Nullable()
                     .Do();
             }
         }
@@ -72,194 +53,33 @@ namespace YourNamespace.Migrations
 }
 ```
 
----
-
-## 3️⃣ Repository Layer with NPoco (`BookRepository.cs`)
-
-Handles direct DB operations.
-
-```csharp
-using NPoco;
-using Umbraco.Core.Persistence;
-using Umbraco.Core.Scoping;
-using YourNamespace.Models;
-using System.Collections.Generic;
-
-namespace YourNamespace.Repositories
-{
-    public class BookRepository
-    {
-        private readonly IScopeProvider _scopeProvider;
-
-        public BookRepository(IScopeProvider scopeProvider)
-        {
-            _scopeProvider = scopeProvider;
-        }
-
-        public IEnumerable<Book> GetAll()
-        {
-            using (var scope = _scopeProvider.CreateScope())
-            {
-                return scope.Database.Fetch<Book>("SELECT * FROM Books");
-            }
-        }
-
-        public Book GetById(int id)
-        {
-            using (var scope = _scopeProvider.CreateScope())
-            {
-                return scope.Database.SingleOrDefault<Book>("SELECT * FROM Books WHERE Id = @0", id);
-            }
-        }
-
-        public void Insert(Book book)
-        {
-            using (var scope = _scopeProvider.CreateScope())
-            {
-                scope.Database.Insert(book);
-                scope.Complete();
-            }
-        }
-
-        public void Update(Book book)
-        {
-            using (var scope = _scopeProvider.CreateScope())
-            {
-                scope.Database.Update(book);
-                scope.Complete();
-            }
-        }
-
-        public void Delete(int id)
-        {
-            using (var scope = _scopeProvider.CreateScope())
-            {
-                scope.Database.Execute("DELETE FROM Books WHERE Id = @0", id);
-                scope.Complete();
-            }
-        }
-    }
-}
-```
+* **NotNullable** for required fields, **Nullable** for optional.
+* Table name is pluralized and matches your POCO.
 
 ---
 
-## 4️⃣ Service Layer (`BookService.cs`)
+# **3. Register and Run the Migration (Component and Composer)**
 
-Business logic goes here. Uses dependency injection to access the repo.
-
-```csharp
-using System.Collections.Generic;
-using YourNamespace.Models;
-using YourNamespace.Repositories;
-
-namespace YourNamespace.Services
-{
-    public class BookService
-    {
-        private readonly BookRepository _repo;
-
-        public BookService(BookRepository repo)
-        {
-            _repo = repo;
-        }
-
-        public IEnumerable<Book> GetAll() => _repo.GetAll();
-        public Book GetById(int id) => _repo.GetById(id);
-        public void Add(Book book) => _repo.Insert(book);
-        public void Update(Book book) => _repo.Update(book);
-        public void Delete(int id) => _repo.Delete(id);
-    }
-}
-```
-
----
-
-## 5️⃣ API Controller (`BookApiController.cs`)
-
-Exposes REST endpoints for your dashboard.
+**Component:**
 
 ```csharp
-using System.Collections.Generic;
-using System.Web.Http;
-using Umbraco.Web.WebApi;
-using YourNamespace.Models;
-using YourNamespace.Services;
-
-namespace YourNamespace.Controllers
-{
-    public class BookApiController : UmbracoAuthorizedApiController
-    {
-        private readonly BookService _service;
-
-        public BookApiController(BookService service)
-        {
-            _service = service;
-        }
-
-        [HttpGet]
-        public IEnumerable<Book> GetAll() => _service.GetAll();
-
-        [HttpGet]
-        public Book GetById(int id) => _service.GetById(id);
-
-        [HttpPost]
-        public void PostSave(Book book)
-        {
-            if (book.Id == 0)
-                _service.Add(book);
-            else
-                _service.Update(book);
-        }
-
-        [HttpPost]
-        public void PostDelete(int id)
-        {
-            _service.Delete(id);
-        }
-    }
-}
-```
-
----
-
-## 6️⃣ Register Everything with a Composer (`BookManagerComposer.cs`)
-
-Makes sure services are registered for DI and the migration runs.
-
-```csharp
-using Umbraco.Core;
 using Umbraco.Core.Composing;
 using Umbraco.Core.Migrations;
 using Umbraco.Core.Scoping;
-using HighlyDeveloped.Core.Repositories;
-using HighlyDeveloped.Core.Services;
-using HighlyDeveloped.Core.Migrations;
-using Umbraco.Core.Migrations.Upgrade;
 using Umbraco.Core.Services;
 using Umbraco.Core.Logging;
+using Umbraco.Core.Migrations.Upgrade;
 
-namespace YourNamespace.Composers
+namespace HighlyDeveloped.Core.Migrations
 {
-    public class BookManagerComposer : IUserComposer
-    {
-        public void Compose(Composition composition)
-        {
-            composition.Register<BookRepository>(Lifetime.Singleton);
-            composition.Register<BookService>(Lifetime.Singleton);
-            composition.Components().Append<BookMigrationComponent>();
-        }
-    }
-
-    public class BookMigrationComponent : IComponent
+    public class BookTableMigrationComponent : IComponent
     {
         private readonly IScopeProvider _scopeProvider;
         private readonly IMigrationBuilder _migrationBuilder;
         private readonly IKeyValueService _keyValueService;
         private readonly ILogger _logger;
 
-        // Add IKeyValueService and ILogger to the constructor
-        public BookMigrationComponent(
+        public BookTableMigrationComponent(
             IScopeProvider scopeProvider,
             IMigrationBuilder migrationBuilder,
             IKeyValueService keyValueService,
@@ -274,10 +94,10 @@ namespace YourNamespace.Composers
         public void Initialize()
         {
             var migrationPlan = new MigrationPlan("BookTable");
-            migrationPlan.From(string.Empty).To<CreateBookTableMigration>("create-book-table");
+            migrationPlan.From(string.Empty)
+                .To<CreateBookTableMigration>("create-book-table");
             var upgrader = new Upgrader(migrationPlan);
 
-            // Pass ALL required dependencies in the right order
             upgrader.Execute(_scopeProvider, _migrationBuilder, _keyValueService, _logger);
         }
 
@@ -286,150 +106,93 @@ namespace YourNamespace.Composers
 }
 ```
 
----
-
-## 7️⃣ Custom Dashboard UI (AngularJS in `/App_Plugins/BookManager/`)
-
-### `package.manifest`
-
-```json
-{
-  "dashboards": [
-    {
-      "alias": "bookManagerDashboard",
-      "view": "/App_Plugins/BookManager/dashboard/dashboard.html",
-      "sections": ["content"],
-      "weight": 10,
-      "label": "Book Manager"
-    }
-  ]
-}
-```
-
-### `dashboard.html` (Minimal Example)
-
-```html
-<div ng-controller="BookManagerDashboardController as vm">
-  <h2>Book Manager</h2>
-  <button ng-click="vm.newBook()">Add Book</button>
-  <table>
-    <tr ng-repeat="book in vm.books">
-      <td>{{book.title}}</td>
-      <td>{{book.author}}</td>
-      <td>{{book.year}}</td>
-      <td>
-        <button ng-click="vm.editBook(book)">Edit</button>
-        <button ng-click="vm.deleteBook(book.id)">Delete</button>
-      </td>
-    </tr>
-  </table>
-  <!-- Add/Edit Form -->
-  <div ng-if="vm.editing">
-    <form ng-submit="vm.saveBook()">
-      <input ng-model="vm.currentBook.title" placeholder="Title" required />
-      <input ng-model="vm.currentBook.author" placeholder="Author" required />
-      <input ng-model="vm.currentBook.year" placeholder="Year" required type="number"/>
-      <input ng-model="vm.currentBook.isbn" placeholder="ISBN" required />
-      <button type="submit">Save</button>
-      <button type="button" ng-click="vm.cancel()">Cancel</button>
-    </form>
-  </div>
-</div>
-```
-
-### `dashboard.controller.js`
-
-```js
-angular.module("umbraco")
-.controller("BookManagerDashboardController", function($scope, $http) {
-    var vm = this;
-    vm.books = [];
-    vm.editing = false;
-    vm.currentBook = {};
-
-    vm.loadBooks = function() {
-        $http.get("/umbraco/backoffice/api/BookApi/GetAll").then(function(res) {
-            vm.books = res.data;
-        });
-    };
-
-    vm.newBook = function() {
-        vm.editing = true;
-        vm.currentBook = {};
-    };
-
-    vm.editBook = function(book) {
-        vm.editing = true;
-        vm.currentBook = angular.copy(book);
-    };
-
-    vm.saveBook = function() {
-        $http.post("/umbraco/backoffice/api/BookApi/PostSave", vm.currentBook).then(function() {
-            vm.editing = false;
-            vm.loadBooks();
-        });
-    };
-
-    vm.deleteBook = function(id) {
-        $http.post("/umbraco/backoffice/api/BookApi/PostDelete", { id: id }).then(function() {
-            vm.loadBooks();
-        });
-    };
-
-    vm.cancel = function() {
-        vm.editing = false;
-    };
-
-    vm.loadBooks();
-});
-```
-
----
-
-## 8️⃣ Optional: Public Route (`Custom Routing`)
-
-Expose a public `/books` endpoint (optional).
+**Composer:**
 
 ```csharp
-using System.Collections.Generic;
-using System.Web.Http;
-using YourNamespace.Models;
-using YourNamespace.Services;
+using Umbraco.Core;
+using Umbraco.Core.Composing;
 
-public class BooksPublicController : UmbracoApiController
+namespace HighlyDeveloped.Core.Migrations
 {
-    private readonly BookService _service;
-    public BooksPublicController(BookService service)
+    public class BookTableMigrationComposer : IUserComposer
     {
-        _service = service;
+        public void Compose(Composition composition)
+        {
+            composition.Components().Append<BookTableMigrationComponent>();
+        }
     }
-
-    [HttpGet]
-    public IEnumerable<Book> GetAllBooks() => _service.GetAll();
 }
 ```
 
-Register a route for `/umbraco/api/BooksPublic/GetAllBooks`.
+---
+
+# **4. (Recommended) Use a Repository with PetaPoco for CRUD**
+
+For CRUD operations, inject the `IScopeProvider` into your repository and use `Database` via a scope:
+
+```csharp
+using NPoco;
+using Umbraco.Core.Scoping;
+
+public class BookRepository
+{
+    private readonly IScopeProvider _scopeProvider;
+
+    public BookRepository(IScopeProvider scopeProvider)
+    {
+        _scopeProvider = scopeProvider;
+    }
+
+    public IEnumerable<Book> GetAll()
+    {
+        using(var scope = _scopeProvider.CreateScope())
+        {
+            return scope.Database.Fetch<Book>("SELECT * FROM Books");
+        }
+    }
+    // Add more CRUD as needed...
+}
+```
 
 ---
 
-## 9️⃣ Dependency Injection
+# **5. Additional Recommendations**
 
-Already done via Composer and constructor injection (see above).
+* **Always use `TableExists` before table creation.**
+* **Use strongly-typed POCOs** for working with the table.
+* **Register all dependencies (repositories/services) via a Composer.**
+* **Migration Plan name (`BookTable`) must be unique**—don’t reuse for other tables.
 
 ---
 
-## ✅ Summary
+## **Quick Troubleshooting**
 
-This covers:
+* **If the table doesn’t appear:**
 
-* **Custom Controller:** Handles API CRUD
-* **Custom Service:** Business logic, CRUD ops
-* **Repository (NPoco):** Data layer, direct SQL
-* **Custom Routing:** Optional public API
-* **Dashboard UI:** Dynamic AngularJS form, CRUD UI
-* **Composer:** Registers everything, runs migration
-* **Dependency Injection:** All layers injected properly
+  * Check `/App_Data/Logs/UmbracoTraceLog.txt` for errors.
+  * Ensure your DLL is in `/bin` and public classes/namespaces are correct.
+  * Restart the site/app pool after code changes.
+
+---
+
+## **Reference**
+
+You can follow this approach for **any custom table** in Umbraco 8, based on the best practices from the official documentation.
+
+---
+
+## **Summary**
+
+1. **POCO** with PetaPoco attributes (optional, but recommended for CRUD).
+2. **Migration** creates the table with `Create.Table` helpers.
+3. **Component & Composer** run the migration plan on startup.
+4. **Repository/Service** for CRUD using `IScopeProvider`.
+5. **Register everything in Composers.**
+
+---
+
+If you want a **full working ZIP**, a GitHub starter, or want to include seeding data, let me know!
+You’re following the right approach for Umbraco 8 best practices.
 
 ---
 
@@ -1323,7 +1086,6 @@ vm.canExport = function() { return vm.permissions.export; };
 </tr>
 ```
 
----
 
 ## ✅ **Recap**
 
