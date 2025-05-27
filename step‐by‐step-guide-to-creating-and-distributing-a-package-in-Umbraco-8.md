@@ -120,14 +120,3 @@ Before distributing, test your package to ensure it installs and functions corre
 3. **Check for Errors**:
 
    * Monitor the logs for any installation errors or issues.
-
----
-
-Feel free to customize the package creation process to fit your specific needs. If you need assistance with advanced features like handling migrations or integrating with CI/CD pipelines, don't hesitate to ask!
-
-[1]: https://docs.umbraco.com/umbraco-cms/extending/packages/creating-a-package?utm_source=chatgpt.com "Creating a Package | Umbraco CMS"
-[2]: https://docs.umbraco.com/umbraco-cms/10.latest/extending/packages/creating-a-package?utm_source=chatgpt.com "Creating a Package | Umbraco CMS"
-[3]: https://our.umbraco.com/forum/using-umbraco-and-getting-started/113998-umbraco-packages-exporting-multiple-content?utm_source=chatgpt.com "umbraco packages exporting multiple content"
-[4]: https://codeshare.co.uk/blog/how-to-create-packages-and-content-apps-for-umbraco-v8/?utm_source=chatgpt.com "How to create packages and content apps for Umbraco v8 - codeshare"
-[5]: https://stackoverflow.com/questions/51803168/how-do-i-create-my-own-package-in-umbraco?utm_source=chatgpt.com "How do I create my own package in Umbraco? - Stack Overflow"
-[6]: https://our.umbraco.com/forum/111507-updated-tutorial-on-creating-a-starter-kit-package?utm_source=chatgpt.com "updated tutorial on creating a starter kit package - Our Umbraco"
