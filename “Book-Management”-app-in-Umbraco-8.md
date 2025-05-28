@@ -109,10 +109,11 @@ namespace HighlyDeveloped.Core.Migrations
 **Composer:**
 
 ```csharp
+using HighlyDeveloped.Core.Migrations;
 using Umbraco.Core;
 using Umbraco.Core.Composing;
 
-namespace HighlyDeveloped.Core.Migrations
+namespace HighlyDeveloped.Core.Composers
 {
     public class BookTableMigrationComposer : IUserComposer
     {
