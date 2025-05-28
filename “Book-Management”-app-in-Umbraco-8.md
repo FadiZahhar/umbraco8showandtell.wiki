@@ -540,6 +540,371 @@ public class BooksPublicController : UmbracoApiController
 
 ---
 
+## Adding validation
+
+### Update the Book Model
+
+```csharp
+using System.ComponentModel.DataAnnotations;
+using NPoco;
+
+namespace HighlyDeveloped.Core.Models
+{
+    [TableName("Books")]
+    [PrimaryKey("Id", AutoIncrement = true)]
+    public class Book
+    {
+        public int Id { get; set; }
+
+        [Required]
+        [StringLength(150)]
+        public string Title { get; set; }
+
+        [Required]
+        [StringLength(100)]
+        public string Author { get; set; }
+
+        [Range(1450, 2100)] // Reasonable year range for books
+        public int Year { get; set; }
+
+        [Required]
+        [RegularExpression(@"^\d{3}-\d{10}$", ErrorMessage = "ISBN must be in the format 123-1234567890")]
+        public string ISBN { get; set; }
+    }
+}
+```
+
+<h3>1. Make Sure Your Book Model Has Data Annotations</h3>
+<p>Make sure your <code inline="">Book</code> model (as shown earlier) uses attributes like <code inline="">[Required]</code>, <code inline="">[StringLength]</code>, etc.</p>
+<hr>
+<h3>2. Enable Model Validation in Your Controller</h3>
+<h4>a) Return Validation Results (recommended for API usability)</h4>
+<p>Update your <code inline="">PostSave</code> method to <strong>check for validation errors</strong> using <code inline="">ModelState.IsValid</code>. If invalid, return a <code inline="">BadRequest</code> with error details.</p>
+<p><strong>Here’s the revised controller:</strong></p>
+<pre><code class="language-csharp">using System.Collections.Generic;
+using System.Web.Http;
+using Umbraco.Web.WebApi;
+using HighlyDeveloped.Core.Models;
+using HighlyDeveloped.Core.Services;
+
+namespace HighlyDeveloped.Core.Controllers
+{
+    public class BookApiController : UmbracoAuthorizedApiController
+    {
+        private readonly BookService _service;
+        public BookApiController(BookService service) { _service = service; }
+
+        [HttpGet]
+        public IEnumerable&lt;Book&gt; GetAll() =&gt; _service.GetAll();
+
+        [HttpGet]
+        public Book GetById(int id) =&gt; _service.GetById(id);
+
+        [HttpPost]
+        public IHttpActionResult PostSave([FromBody] Book book)
+        {
+            // 1. ModelState is automatically populated based on DataAnnotations
+            if (!ModelState.IsValid)
+            {
+                // Return all validation errors to the caller
+                return BadRequest(ModelState);
+            }
+
+            if (book.Id == 0)
+                _service.Add(book);
+            else
+                _service.Update(book);
+
+            return Ok(book);
+        }
+
+        [HttpPost]
+        public IHttpActionResult PostDelete([FromBody] int id)
+        {
+            _service.Delete(id);
+            return Ok();
+        }
+    }
+}
+</code></pre>
+<hr>
+<h3>3. How This Works</h3>
+<ul>
+<li>
+<p>If you send <strong>invalid JSON</strong> (e.g., missing required fields, wrong format), the <code inline="">ModelState</code> will have errors.</p>
+</li>
+<li>
+<p>The API will <strong>return a 400 Bad Request</strong> with a list of validation messages.</p>
+</li>
+</ul>
+<h4><strong>Sample Error Response</strong></h4>
+<pre><code class="language-json">{
+  "Message": "The request is invalid.",
+  "ModelState": {
+    "book.Title": ["The Title field is required."],
+    "book.ISBN": ["ISBN must be in the format 123-1234567890"]
+  }
+}
+</code></pre>
+<hr>
+<h3>4. Tips</h3>
+<ul>
+<li>
+<p>Make sure your API calls use <code inline="">Content-Type: application/json</code>.</p>
+</li>
+<li>
+<p>Test by sending <strong>incomplete or wrong data</strong> to verify you get validation errors.</p>
+</li>
+</ul>
+<hr>
+<h2><strong>Summary Table</strong></h2>
+
+Step | What to do
+-- | --
+Add DataAnnotations | In your Book model
+Check ModelState in Action | In your [HttpPost] methods
+Return IHttpActionResult | For better API responses and errors
+
+
+<hr>
+<p><strong>This is the standard/best-practice way to do validation with Web API and UmbracoAuthorizedApiController! 
+
+
+Here’s a **complete sample AngularJS dashboard page** that includes:
+
+* **Client-side validation** (immediate feedback)
+* **API/server-side validation error display**
+* **Basic CRUD flow**
+* Uses your controller pattern (`BookManagerDashboardController as bookManager`)
+
+You can copy-paste this directly into your Umbraco custom dashboard HTML.
+
+---
+
+## **Full Sample: AngularJS + HTML**
+
+```html
+<div ng-controller="BookManagerDashboardController as bookManager">
+
+    <h2>Book Manager</h2>
+
+    <button class="btn btn-success mb-3" ng-click="bookManager.newBook()">Add New Book</button>
+
+    <!-- Book List -->
+    <table class="table table-striped" ng-if="!bookManager.editing">
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>Author</th>
+                <th>Year</th>
+                <th>ISBN</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr ng-repeat="book in bookManager.books track by book.Id">
+                <td>{{book.Title}}</td>
+                <td>{{book.Author}}</td>
+                <td>{{book.Year}}</td>
+                <td>{{book.ISBN}}</td>
+                <td>
+                    <button class="btn btn-primary btn-sm" ng-click="bookManager.editBook(book)">Edit</button>
+                    <button class="btn btn-danger btn-sm" ng-click="bookManager.deleteBook(book.Id)">Delete</button>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- Book Edit/Create Form -->
+    <form name="bookForm"
+          novalidate
+          ng-submit="bookManager.saveBook(bookForm)"
+          ng-if="bookManager.editing"
+          class="mb-4">
+
+        <h4 ng-if="!bookManager.currentBook.Id">Add Book</h4>
+        <h4 ng-if="bookManager.currentBook.Id">Edit Book</h4>
+
+        <div class="form-group mb-2">
+            <label>Title:</label>
+            <input type="text"
+                   name="title"
+                   ng-model="bookManager.currentBook.Title"
+                   ng-required="true"
+                   ng-maxlength="150"
+                   class="form-control"/>
+            <span ng-show="bookForm.title.$touched && bookForm.title.$error.required" class="text-danger">
+                Title is required.
+            </span>
+            <span ng-show="bookForm.title.$error.maxlength" class="text-danger">
+                Title is too long (max 150).
+            </span>
+        </div>
+
+        <div class="form-group mb-2">
+            <label>Author:</label>
+            <input type="text"
+                   name="author"
+                   ng-model="bookManager.currentBook.Author"
+                   ng-required="true"
+                   ng-maxlength="100"
+                   class="form-control"/>
+            <span ng-show="bookForm.author.$touched && bookForm.author.$error.required" class="text-danger">
+                Author is required.
+            </span>
+            <span ng-show="bookForm.author.$error.maxlength" class="text-danger">
+                Author is too long (max 100).
+            </span>
+        </div>
+
+        <div class="form-group mb-2">
+            <label>Year:</label>
+            <input type="number"
+                   name="year"
+                   ng-model="bookManager.currentBook.Year"
+                   ng-required="true"
+                   min="1450"
+                   max="2100"
+                   class="form-control"/>
+            <span ng-show="bookForm.year.$touched && bookForm.year.$error.required" class="text-danger">
+                Year is required.
+            </span>
+            <span ng-show="bookForm.year.$error.min || bookForm.year.$error.max" class="text-danger">
+                Year must be between 1450 and 2100.
+            </span>
+        </div>
+
+        <div class="form-group mb-2">
+            <label>ISBN:</label>
+            <input type="text"
+                   name="isbn"
+                   ng-model="bookManager.currentBook.ISBN"
+                   ng-required="true"
+                   ng-pattern="/^\d{3}-\d{10}$/"
+                   class="form-control"/>
+            <span ng-show="bookForm.isbn.$touched && bookForm.isbn.$error.required" class="text-danger">
+                ISBN is required.
+            </span>
+            <span ng-show="bookForm.isbn.$error.pattern" class="text-danger">
+                ISBN must be in the format 123-1234567890.
+            </span>
+        </div>
+
+        <!-- Display server-side (API) validation errors -->
+        <div ng-if="bookManager.validationErrors && bookManager.validationErrors.length > 0" class="alert alert-danger">
+            <ul>
+                <li ng-repeat="error in bookManager.validationErrors track by $index">{{ error }}</li>
+            </ul>
+        </div>
+
+        <button type="submit"
+                class="btn btn-primary"
+                ng-disabled="bookForm.$invalid">
+            Save
+        </button>
+        <button type="button" class="btn btn-secondary" ng-click="bookManager.cancel()">Cancel</button>
+    </form>
+
+</div>
+```
+
+---
+
+## **Controller Changes**
+
+You should slightly update your AngularJS controller to support the form reference:
+
+```js
+angular.module("umbraco")
+.controller("BookManagerDashboardController", function ($scope, $http) {
+    var vm = this;
+    vm.books = [];
+    vm.editing = false;
+    vm.currentBook = {};
+    vm.validationErrors = null;
+
+    vm.loadBooks = function () {
+        $http.get("/umbraco/backoffice/api/BookApi/GetAll").then(function (res) {
+            vm.books = res.data;
+        });
+    };
+
+    vm.newBook = function () {
+        vm.editing = true;
+        vm.currentBook = {};
+        vm.validationErrors = null;
+    };
+
+    vm.editBook = function (book) {
+        vm.editing = true;
+        vm.currentBook = angular.copy(book);
+        vm.validationErrors = null;
+    };
+
+    // Accept the form as a parameter so we can touch all fields if needed
+    vm.saveBook = function (form) {
+        // Touch all fields if invalid (shows validation errors)
+        if (form.$invalid) {
+            angular.forEach(form.$error, function (fields) {
+                angular.forEach(fields, function (field) {
+                    field.$setTouched();
+                });
+            });
+            return;
+        }
+        $http.post("/umbraco/backoffice/api/BookApi/PostSave", vm.currentBook)
+        .then(function () {
+            vm.editing = false;
+            vm.loadBooks();
+            vm.validationErrors = null;
+        })
+        .catch(function (err) {
+            if (err.data && err.data.ModelState) {
+                var errors = [];
+                angular.forEach(err.data.ModelState, function (messages) {
+                    messages.forEach(function (message) {
+                        errors.push(message);
+                    });
+                });
+                vm.validationErrors = errors;
+            } else if (err.data && err.data.Message) {
+                vm.validationErrors = [err.data.Message];
+            } else {
+                vm.validationErrors = ["An unknown error occurred."];
+            }
+        });
+    };
+
+    vm.deleteBook = function (id) {
+        $http.post("/umbraco/backoffice/api/BookApi/PostDelete", id).then(function () {
+            vm.loadBooks();
+        });
+    };
+
+    vm.cancel = function () {
+        vm.editing = false;
+        vm.validationErrors = null;
+    };
+
+    vm.loadBooks();
+});
+```
+
+---
+
+## **How it Works**
+
+* **Client-side validation**: Instant errors shown (required, max-length, pattern, etc.), and "Save" is disabled when invalid.
+* **On submit**: If the form is valid, data is posted to your API.
+* **Server/API errors**: If your API returns validation errors, they're shown as a list at the top of the form.
+* **Edit/New**: Same form is used for both, handled by checking `bookManager.currentBook.Id`.
+
+---
+
+**This approach is clean, scalable, and fully covers both UX and API contract!**
+
+
+
 ## 1️⃣ **Search and Paging (Backoffice UI + API)**
 
 ### **API Layer: Update the Controller and Service**
