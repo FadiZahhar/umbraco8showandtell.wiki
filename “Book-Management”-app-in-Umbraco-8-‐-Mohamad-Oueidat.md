@@ -1,4 +1,5 @@
 # **Add the necessary files inHighlyDeveloped.Core**
+### **We use the composer to register the component, which is BookTableMigrationComponent. In this component we check if the books table exists, if not it will create it, and work with the data inside it.**
 
 # **1. Add The Composers**
 
@@ -87,7 +88,7 @@ public class BooksPublicController : UmbracoApiController
 ```
 
 ---
-
+### We use IComponent to create database tables, work with data and register tasks on startup.
 # **3. Add The Migrations**
 /Migrations/BookTableMigrationComponent.cs
 ```csharp
@@ -164,7 +165,8 @@ namespace HighlyDeveloped.Core.Migrations
 ```
 
 ---
-
+### Advanced Features for the Book Manager
+### Adding validation
 # **4. Add The Models**
 /Models/Book.cs
 ```csharp
@@ -198,7 +200,7 @@ namespace HighlyDeveloped.Core.Models
 ```
 
 ---
-
+### For CRUD operations, inject the IScopeProvider into your repository and use Database via a scope:
 # **5. Add The Repositories**
 /Repositories/BookRepository.cs
 ```csharp
@@ -290,7 +292,7 @@ namespace HighlyDeveloped.Core.Repositories
 ```
 
 ---
-
+### Service: Business Logic Layer
 # **6. Add The Services**
 /Services/BookService.cs
 ```csharp
