@@ -132,27 +132,66 @@ namespace HighlyDeveloped.Core.Composers
 For CRUD operations, inject the `IScopeProvider` into your repository and use `Database` via a scope:
 
 ```csharp
+using HighlyDeveloped.Core.Models;
 using NPoco;
+using System.Collections.Generic;
 using Umbraco.Core.Scoping;
 
-public class BookRepository
+namespace HighlyDeveloped.Core.Repositories
 {
-    private readonly IScopeProvider _scopeProvider;
-
-    public BookRepository(IScopeProvider scopeProvider)
+    public class BookRepository
     {
-        _scopeProvider = scopeProvider;
-    }
+        private readonly IScopeProvider _scopeProvider;
 
-    public IEnumerable<Book> GetAll()
-    {
-        using(var scope = _scopeProvider.CreateScope())
+        public BookRepository(IScopeProvider scopeProvider)
         {
-            return scope.Database.Fetch<Book>("SELECT * FROM Books");
+            _scopeProvider = scopeProvider;
+        }
+
+        public IEnumerable<Book> GetAll()
+        {
+            using (var scope = _scopeProvider.CreateScope())
+            {
+                return scope.Database.Fetch<Book>("SELECT * FROM Books");
+            }
+        }
+
+            public Book GetById(int id)
+            {
+                using (var scope = _scopeProvider.CreateScope())
+                {
+                    return scope.Database.SingleOrDefault<Book>("SELECT * FROM Books WHERE Id = @0", id);
+                }
+            }
+
+            public void Insert(Book book)
+            {
+                using (var scope = _scopeProvider.CreateScope())
+                {
+                    scope.Database.Insert(book);
+                    scope.Complete();
+                }
+            }
+
+            public void Update(Book book)
+            {
+                using (var scope = _scopeProvider.CreateScope())
+                {
+                    scope.Database.Update(book);
+                    scope.Complete();
+                }
+            }
+
+            public void Delete(int id)
+            {
+                using (var scope = _scopeProvider.CreateScope())
+                {
+                    scope.Database.Execute("DELETE FROM Books WHERE Id = @0", id);
+                    scope.Complete();
+                }
+            }
         }
     }
-    // Add more CRUD as needed...
-}
 ```
 
 ---
@@ -192,11 +231,6 @@ You can follow this approach for **any custom table** in Umbraco 8, based on the
 
 ---
 
-If you want a **full working ZIP**, a GitHub starter, or want to include seeding data, let me know!
-You’re following the right approach for Umbraco 8 best practices.
-
----
-
 # 📚 Build a Custom Book Management Dashboard in Umbraco 8
 
 ---
@@ -213,19 +247,6 @@ Finally, you’ll tie it all together with a custom dashboard in Umbraco’s UI.
 
 File: `/Models/Book.cs`
 
-```csharp
-namespace YourNamespace.Models
-{
-    public class Book
-    {
-        public int Id { get; set; }
-        public string Title { get; set; }
-        public string Author { get; set; }
-        public int Year { get; set; }
-        public string ISBN { get; set; }
-    }
-}
-```
 
 *This is the shape of your book object, and will also become your table schema.*
 
@@ -235,32 +256,6 @@ namespace YourNamespace.Models
 
 File: `/Migrations/CreateBookTableMigration.cs`
 
-```csharp
-using Umbraco.Core.Migrations;
-
-namespace YourNamespace.Migrations
-{
-    public class CreateBookTableMigration : MigrationBase
-    {
-        public CreateBookTableMigration(IMigrationContext context) : base(context) { }
-
-        public override void Migrate()
-        {
-            if (!TableExists("Books"))
-            {
-                Create.Table("Books")
-                    .WithColumn("Id").AsInt32().PrimaryKey("PK_Books_Id").Identity()
-                    .WithColumn("Title").AsString(255)
-                    .WithColumn("Author").AsString(255)
-                    .WithColumn("Year").AsInt32()
-                    .WithColumn("ISBN").AsString(50)
-                    .Do();
-            }
-        }
-    }
-}
-```
-
 *This code runs on startup to create your custom `Books` table.*
 
 ---
@@ -268,65 +263,6 @@ namespace YourNamespace.Migrations
 ## 🏢 3. **Repository: Database Layer**
 
 File: `/Repositories/BookRepository.cs`
-
-```csharp
-using NPoco;
-using Umbraco.Core.Scoping;
-using YourNamespace.Models;
-using System.Collections.Generic;
-
-namespace YourNamespace.Repositories
-{
-    public class BookRepository
-    {
-        private readonly IScopeProvider _scopeProvider;
-        public BookRepository(IScopeProvider scopeProvider) { _scopeProvider = scopeProvider; }
-
-        public IEnumerable<Book> GetAll()
-        {
-            using (var scope = _scopeProvider.CreateScope())
-            {
-                return scope.Database.Fetch<Book>("SELECT * FROM Books");
-            }
-        }
-
-        public Book GetById(int id)
-        {
-            using (var scope = _scopeProvider.CreateScope())
-            {
-                return scope.Database.SingleOrDefault<Book>("SELECT * FROM Books WHERE Id = @0", id);
-            }
-        }
-
-        public void Insert(Book book)
-        {
-            using (var scope = _scopeProvider.CreateScope())
-            {
-                scope.Database.Insert(book);
-                scope.Complete();
-            }
-        }
-
-        public void Update(Book book)
-        {
-            using (var scope = _scopeProvider.CreateScope())
-            {
-                scope.Database.Update(book);
-                scope.Complete();
-            }
-        }
-
-        public void Delete(int id)
-        {
-            using (var scope = _scopeProvider.CreateScope())
-            {
-                scope.Database.Execute("DELETE FROM Books WHERE Id = @0", id);
-                scope.Complete();
-            }
-        }
-    }
-}
-```
 
 *All SQL is isolated here for clean separation and testability.*
 
@@ -360,6 +296,26 @@ namespace YourNamespace.Services
 *This is where any complex business rules go. For now, it passes through to the repo.*
 
 ---
+
+## inject the service with composer
+File: `/Composers/BookServiceComposer.cs
+
+```csharp
+using HighlyDeveloped.Core.Repositories;
+using HighlyDeveloped.Core.Services;
+using Umbraco.Core;
+using Umbraco.Core.Composing;
+
+public class BookServiceComposer : IUserComposer
+{
+    public void Compose(Composition composition)
+    {
+        composition.Register<BookService>(Lifetime.Singleton);
+        // If BookRepository is a dependency, register it too!
+        composition.Register<BookRepository>(Lifetime.Singleton);
+    }
+}
+```
 
 ## 🌐 5. **API Controller**
 
@@ -409,46 +365,18 @@ namespace YourNamespace.Controllers
 File: `/Composers/BookManagerComposer.cs`
 
 ```csharp
+using HighlyDeveloped.Core.Migrations;
 using Umbraco.Core;
 using Umbraco.Core.Composing;
-using Umbraco.Core.Migrations;
-using Umbraco.Core.Scoping;
-using YourNamespace.Repositories;
-using YourNamespace.Services;
-using YourNamespace.Migrations;
 
-namespace YourNamespace.Composers
+namespace HighlyDeveloped.Core.Composers
 {
-    public class BookManagerComposer : IUserComposer
+    public class BookTableMigrationComposer : IUserComposer
     {
         public void Compose(Composition composition)
         {
-            composition.Register<BookRepository>(Lifetime.Singleton);
-            composition.Register<BookService>(Lifetime.Singleton);
-            composition.Components().Append<BookMigrationComponent>();
+            composition.Components().Append<BookTableMigrationComponent>();
         }
-    }
-
-    public class BookMigrationComponent : IComponent
-    {
-        private readonly IMigrationBuilder _migrationBuilder;
-        private readonly IScopeProvider _scopeProvider;
-
-        public BookMigrationComponent(IMigrationBuilder migrationBuilder, IScopeProvider scopeProvider)
-        {
-            _migrationBuilder = migrationBuilder;
-            _scopeProvider = scopeProvider;
-        }
-
-        public void Initialize()
-        {
-            var migrationPlan = new MigrationPlan("BookTable");
-            migrationPlan.From(string.Empty).To<CreateBookTableMigration>("create-book-table");
-            var upgrader = new Upgrader(migrationPlan);
-            upgrader.Execute(_migrationBuilder, _scopeProvider);
-        }
-
-        public void Terminate() { }
     }
 }
 ```
@@ -469,10 +397,16 @@ namespace YourNamespace.Composers
     {
       "alias": "bookManagerDashboard",
       "view": "/App_Plugins/BookManager/dashboard/dashboard.html",
-      "sections": ["content"],
+      "sections": [ "content" ],
       "weight": 10,
       "label": "Book Manager"
     }
+  ],
+  "javascript": [
+    "~/App_Plugins/BookManager/dashboard/dashboard.controller.js"
+  ],
+  "css": [
+    "https://www.w3schools.com/w3css/5/w3.css"
   ]
 }
 ```
@@ -481,35 +415,39 @@ namespace YourNamespace.Composers
 
 ```html
 <div ng-controller="BookManagerDashboardController as vm">
-  <h2>Book Manager</h2>
-  <button class="btn" ng-click="vm.newBook()">Add Book</button>
-  <table class="table">
-    <tr>
-      <th>Title</th><th>Author</th><th>Year</th><th>ISBN</th><th>Actions</th>
-    </tr>
-    <tr ng-repeat="book in vm.books">
-      <td>{{book.title}}</td>
-      <td>{{book.author}}</td>
-      <td>{{book.year}}</td>
-      <td>{{book.isbn}}</td>
-      <td>
-        <button class="btn btn-link" ng-click="vm.editBook(book)">Edit</button>
-        <button class="btn btn-link" ng-click="vm.deleteBook(book.id)">Delete</button>
-      </td>
-    </tr>
-  </table>
+    <h2>Book Manager</h2>
+    <button class="btn" ng-click="vm.newBook()">Add Book</button>
+    <table class="table">
+        <tr>
+            <th>Title</th>
+            <th>Author</th>
+            <th>Year</th>
+            <th>ISBN</th>
+            <th>Actions</th>
+        </tr>
+        <tr ng-repeat="book in vm.books">
+            <td>{{book.title}}</td>
+            <td>{{book.author}}</td>
+            <td>{{book.year}}</td>
+            <td>{{book.isbn}}</td>
+            <td>
+                <button class="btn btn-link" ng-click="vm.editBook(book)">Edit</button>
+                <button class="btn btn-link" ng-click="vm.deleteBook(book.id)">Delete</button>
+            </td>
+        </tr>
+    </table>
 
-  <!-- Add/Edit Form -->
-  <div ng-if="vm.editing">
-    <form ng-submit="vm.saveBook()">
-      <label>Title: <input ng-model="vm.currentBook.title" required /></label><br>
-      <label>Author: <input ng-model="vm.currentBook.author" required /></label><br>
-      <label>Year: <input ng-model="vm.currentBook.year" type="number" required /></label><br>
-      <label>ISBN: <input ng-model="vm.currentBook.isbn" required /></label><br>
-      <button type="submit" class="btn btn-success">Save</button>
-      <button type="button" class="btn" ng-click="vm.cancel()">Cancel</button>
-    </form>
-  </div>
+    <!-- Add/Edit Form -->
+    <div ng-if="vm.editing">
+        <form  novalidate>
+            <label>Title: <input ng-model="vm.currentBook.title" required /></label><br>
+            <label>Author: <input ng-model="vm.currentBook.author" required /></label><br>
+            <label>Year: <input ng-model="vm.currentBook.year" type="number" required /></label><br>
+            <label>ISBN: <input ng-model="vm.currentBook.isbn" required /></label><br>
+            <button type="button" ng-click="vm.saveBook()" class="btn btn-success" ng-disabled="bookForm.$invalid">Save</button>
+            <button type="button" class="btn" ng-click="vm.cancel()">Cancel</button>
+        </form>
+    </div>
 </div>
 ```
 
@@ -517,52 +455,51 @@ namespace YourNamespace.Composers
 
 ```js
 angular.module("umbraco")
-.controller("BookManagerDashboardController", function($scope, $http) {
-    var vm = this;
-    vm.books = [];
-    vm.editing = false;
-    vm.currentBook = {};
-
-    vm.loadBooks = function() {
-        $http.get("/umbraco/backoffice/api/BookApi/GetAll").then(function(res) {
-            vm.books = res.data;
-        });
-    };
-
-    vm.newBook = function() {
-        vm.editing = true;
-        vm.currentBook = {};
-    };
-
-    vm.editBook = function(book) {
-        vm.editing = true;
-        vm.currentBook = angular.copy(book);
-    };
-
-    vm.saveBook = function() {
-        $http.post("/umbraco/backoffice/api/BookApi/PostSave", vm.currentBook).then(function() {
-            vm.editing = false;
-            vm.loadBooks();
-        });
-    };
-
-    vm.deleteBook = function(id) {
-        $http.post("/umbraco/backoffice/api/BookApi/PostDelete", id).then(function() {
-            vm.loadBooks();
-        });
-    };
-
-    vm.cancel = function() {
+    .controller("BookManagerDashboardController", function ($scope, $http) {
+        var vm = this;
+        vm.books = [];
         vm.editing = false;
-    };
+        vm.currentBook = {};
 
-    vm.loadBooks();
-});
-```
+        vm.loadBooks = function () {
+            $http.get("/umbraco/backoffice/api/BookApi/GetAll").then(function (res) {
+                vm.books = res.data;
+                console.log("here", res.data);
+            });
+        };
 
+        vm.newBook = function () {
+            vm.editing = true;
+            vm.currentBook = {};
+        };
+
+        vm.editBook = function (book) {
+            vm.editing = true;
+            vm.currentBook = angular.copy(book);
+        };
+
+        vm.saveBook = function () {
+            $http.post("/umbraco/backoffice/api/BookApi/PostSave", vm.currentBook).then(function () {
+                vm.editing = false;
+                vm.loadBooks();
+            });
+        };
+
+        vm.deleteBook = function (id) {
+            $http.post("/umbraco/backoffice/api/BookApi/PostDelete", id).then(function () {
+                vm.loadBooks();
+            });
+        };
+
+        vm.cancel = function () {
+            vm.editing = false;
+        };
+
+        vm.loadBooks();
+    });
 ---
 
-## 🌎 8. **(Optional) Public API Route**
+## 🌎 8. ** Public API Route**
 
 File: `/Controllers/BooksPublicController.cs`
 
@@ -584,12 +521,6 @@ public class BooksPublicController : UmbracoApiController
 ```
 
 *Now, anyone can fetch books at `/umbraco/api/BooksPublic/GetAllBooks`.*
-
----
-
-## 📦 9. **(Optional) Wrap Up in a ZIP**
-
-If you want a ZIP of all these files, just ask—I'll prep the full starter solution structure. You can then plug this into a new Umbraco 8 project and get started right away!
 
 ---
 
