@@ -12,17 +12,16 @@ _BookRepository provides CRUD and search operations for managing Book entities s
 
 ### 2. Create the Migration Class for Table Creation
 - Create a Migration class using Umbraco’s migration API to define the database schema.
-- Use the fluent API (`Create.Table(...)`) instead of raw SQL.
+
 
 ### 3. Register and Run the Migration
 - Implement a Migration Component that runs the migration during application startup.
-- Use Umbraco’s migration plan and upgrader system.
 
 ### 4. Register Component via Composer
 - Create a Composer class to register the migration component into Umbraco's composition pipeline.
 
-### 5. Service Layer (Optional)
-- If needed, implement a service layer for business logic, wrapping the repository.
+### 5. Service Layer 
+- Implement a service layer for business logic, wrapping the repository.
 
 ### 6. Implement the Repository for CRUD and Search
 - Create the BookRepository with methods:
