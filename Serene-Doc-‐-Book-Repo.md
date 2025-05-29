@@ -61,3 +61,27 @@ _BookRepository provides CRUD and search operations for managing Book entities s
   - To enable AngularJS form validation with your Save button, you must pass the form object to the save function as shown below.
 ---
 
+
+# Steps
+## Create Model
+* Book.cs` Model is created in `Models` Folder in `HighlyDeveloped.Core`
+* it contains our data model **attribute **and **validation**
+
+## Create Migration Class
+* CreateBookTableMigration.cs` is created in `Migrations` Folder in `HighlyDeveloped.Core`
+* the class inherits `MigrationBase` to create the table using `Create.Table`
+## Create the component and composer for our Migration Table
+* `BookTableMigrationComposer.cs` created in `Composers` in `HighlyDeveloped.Core` to register our `BookTableMigrationComponent.cs` **COMPONENT**
+* `BookTableMigrationComponent.cs` Model is created in `Migrations` Folder in 
+`HighlyDeveloped.Core`
+* * it extends IComponent
+* After Composition, when application starts it runs our component
+* Used to run migrations, set up routes, start logic
+
+## USE PetaPoco for CRUD
+* Creat file `BookRepository.cs` in `Repositories` Folder in `HighlyDeveloped.Core`
+* To use CRUD we inject `IScopeProvidor` in `BookRepository.cs`
+* Repo handles the data (better for seperation of concerns)
+* `BooRepoository.cs` is our Database layer
+
+
