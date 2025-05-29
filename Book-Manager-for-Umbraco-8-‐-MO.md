@@ -1,3 +1,114 @@
+# 📁 Models
+
+## `Book.cs`
+
+This class represents the data structure for a book entity in the application.
+
+### Key Attributes:
+
+- **Id**: Primary key, auto-incremented.
+- **Title**: Required; maximum length of 150 characters.
+- **Author**: Required; maximum length of 100 characters.
+- **Year**: Must be between 1450 and 2100, ensuring realistic publication years.
+- **ISBN**: Required; must match the pattern `123-1234567890`.
+
+> Data annotations are used for validation, ensuring data integrity before database operations.
+
+---
+
+# 🗃️ Repositories
+
+## `BookRepository.cs`
+
+Handles direct interactions with the database using **NPoco** and **Umbraco's IScopeProvider**.
+
+### Core Methods:
+
+- `GetAll()`: Retrieves all book records.
+- `GetById(int id)`: Fetches a single book by its ID.
+- `Insert(Book book)`: Adds a new book record.
+- `Update(Book book)`: Updates an existing book record.
+- `Delete(int id)`: Removes a book record by ID.
+- `Search(string term, int page, int pageSize)`: Performs a paginated search based on the term across Title, Author, and ISBN fields.
+
+> Each method ensures proper scope management, committing transactions where necessary.
+
+---
+
+# 🧰 Services
+
+## `BookService.cs`
+
+Acts as an intermediary between controllers and the repository, encapsulating business logic.
+
+### Responsibilities:
+
+- Delegates CRUD operations to the repository.
+- Handles search functionality with pagination.
+
+> This separation of concerns promotes maintainability and testability.
+
+---
+
+# 🎮 Controllers
+
+## `BooksPublicController.cs`
+
+An Umbraco API controller exposing endpoints for public access.
+
+### Endpoints:
+
+- `GetAllBooks()`: Returns a list of all books.
+
+> This controller can be extended to include more endpoints as needed.
+
+---
+
+# 🧩 AngularJS Dashboard
+
+## `package.manifest`
+
+Registers the custom dashboard within Umbraco's backoffice.
+
+### Configuration:
+
+- **alias**: Unique identifier for the dashboard.
+- **view**: Path to the HTML template.
+- **sections**: Specifies the Umbraco section where the dashboard appears.
+- **weight**: Determines the dashboard's position in the section.
+- **javascript**: Includes the controller script.
+- **css**: Includes styling for the dashboard.
+
+---
+
+## `dashboard.html`
+
+Defines the structure and layout of the dashboard using AngularJS directives.
+
+### Features:
+
+- Displays a list of books with pagination.
+- Provides forms for adding and editing books.
+- Includes search functionality.
+- Offers CSV export capability.
+
+---
+
+## `dashboard.controller.js`
+
+Manages the dashboard's state and behavior.
+
+### Key Functions:
+
+- `loadBooks()`: Initializes the book list.
+- `searchBooks()`: Filters books based on the search term.
+- `newBook()`: Prepares the form for adding a new book.
+- `editBook(book)`: Loads a book's data into the form for editing.
+- `saveBook(form)`: Validates and submits the form data.
+- `deleteBook(id)`: Removes a book from the list.
+- `exportBooks()`: Triggers the CSV export.
+
+> The controller ensures a responsive and interactive user experience within the Umbraco backoffice.
 
 
 ## Overview
