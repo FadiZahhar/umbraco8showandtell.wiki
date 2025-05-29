@@ -79,9 +79,35 @@ _BookRepository provides CRUD and search operations for managing Book entities s
 * Used to run migrations, set up routes, start logic
 
 ## USE PetaPoco for CRUD
-* Creat file `BookRepository.cs` in `Repositories` Folder in `HighlyDeveloped.Core`
+* Create file `BookRepository.cs` in `Repositories` Folder in `HighlyDeveloped.Core`
 * To use CRUD we inject `IScopeProvidor` in `BookRepository.cs`
 * Repo handles the data (better for seperation of concerns)
 * `BooRepoository.cs` is our Database layer
 
+## Create Service: Business Logic Layer
+* Create file `BookService.cs` in `Services` Folder in `HighlyDeveloped.Core`
+* this class is directly linked to our `BookRepository.cs`
 
+## Inject Service with Composer
+* Create file `BookServiceComposer.cs` in `Composers` Folder in `HighlyDeveloped.Core`
+
+## Create an API Controller
+* Create file `BookApiController.cs` in `Controllers` Folder in `HighlyDeveloped.Core`
+* endpoint that connects our backend with frontend
+
+***
+
+__
+**_Our `BookManagerComposer.cs` registers repository, services and esnures our migrations._**
+
+
+***
+
+## App_Plugins
+* Create file `package.manifest` in `/App_Plugins/BookManager` Folder in `HighlyDeveloped.Web`
+* Create '/dashboard/dashboard.html'
+* Create '/dashboard/dashboard.controller.js'
+
+## Create a public API ROUTE
+* Create file `BooksPublicController` in `/Controllers/BooksPublicController.cs` Folder in `HighlyDeveloped.core`
+* This controller will now connect our BooksService to our Dashboard
